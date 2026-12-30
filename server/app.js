@@ -14,7 +14,7 @@ async function create(config=process.env){
  await db.rows("INSERT INTO settings(key,value) VALUES('push',$1) ON CONFLICT DO NOTHING",[JSON.stringify(pushKeys)])
  const keys=JSON.parse((await db.one("SELECT value FROM settings WHERE key='push'")).value)
  const state=async(t=db)=>(await t.one('SELECT value FROM alert_state WHERE id=1')).value
- const notify=createNotifications({getState:state,setState:async v=>db.rows('UPDATE alert_state SET value=$1::jsonb WHERE id=1',[JSON.stringify(v)]),remove:async id=>db.rows('DELETE FROM subscriptions WHERE id=$1',[id])},{env:{...config,VAPID_PUBLIC_KEY:keys.publicKey,VAPID_PRIVATE_KEY:keys.privateKey,VAPID_SUBJECT:publicUrl}})
+ const notify=createNotifications({db,getState:state,setState:async v=>db.rows('UPDATE alert_state SET value=$1::jsonb WHERE id=1',[JSON.stringify(v)]),remove:async id=>db.rows('DELETE FROM subscriptions WHERE id=$1',[id])},{env:{...config,VAPID_PUBLIC_KEY:keys.publicKey,VAPID_PRIVATE_KEY:keys.privateKey,VAPID_SUBJECT:publicUrl}})
  if(config.RENDER)app.set('trust proxy',1)
  app.disable('x-powered-by')
  app.use(helmet({contentSecurityPolicy:{useDefaults:false,directives:{
@@ -24,7 +24,9 @@ async function create(config=process.env){
   res.set('Cache-Control','no-store').set('X-Robots-Tag','noindex, nofollow, noarchive').set('Permissions-Policy','camera=(), microphone=(), geolocation=()')
   next()
  })
- app.get('/healthz',async(req,res)=>{await db.one('SELECT 1');res.send('Ready')})
+ // Server starts listening only after schema and database checks pass. Do not wake
+ // an idle database on each of the platform's frequent health probes.
+ app.get('/healthz',(req,res)=>res.send('Ready'))
  notify.register(app,express)
  app.use(express.json({limit:'64kb',inflate:false}))
  const announce=async(kind,created)=>{
@@ -64,9 +66,11 @@ async function create(config=process.env){
  app.get('/api/session',async(req,res)=>{
   let user=null
   try{user=await auth(db,req,false)}catch(e){if(e.status!==401)throw e}
-  res.json({user,pilot,publicUrl,publicKey:user&&user.role!=='parent'?notify.publicKey:undefined})
+  res.json({user,pilot,temporaryDatabase:Boolean(config.RENDER&&!config.NEON_DATABASE_URL),publicUrl,publicKey:user&&user.role!=='parent'?notify.publicKey:undefined})
  })
- const alerts=async t=>({subscribers:Number((await t.one('SELECT count(*) AS n FROM subscriptions')).n),whatsapp:(config.WHATSAPP_RECIPIENT==='918885171426'?'+91 8885 171 426 · ':'')+notify.status(await state(t))})
+ const alerts=async t=>({subscribers:Number((await t.one('SELECT count(*) AS n FROM subscriptions')).n),
+  configured:!!notify.configured,
+  whatsapp:(config.WHATSAPP_RECIPIENT==='918885171426'?'+91 8885 171 426 · ':'')+notify.status(await state(t))})
  app.get('/api/records',async(req,res)=>{
   const data=await db.tx(async t=>getState(t,await auth(t,req),alerts))
   res.json(data)
@@ -100,6 +104,16 @@ async function create(config=process.env){
    requireThat(+count.n<8,'Device limit reached. Remove an older device first.')
    await t.rows('INSERT INTO subscriptions(id,owner,sub) VALUES($1,$2,$3::jsonb) ON CONFLICT(id) DO UPDATE SET owner=excluded.owner,sub=excluded.sub',[id,u.id,JSON.stringify(sub)])
   })
+  res.json({ok:true})
+ })
+ app.post('/api/push/test',async(req,res)=>{
+  const u=await auth(db,req)
+  allowed(u.role!=='parent')
+  limit('test',u.id,3,60000)
+  const id=digest(text(req.body.endpoint,2048))
+  const item=await db.one('SELECT id,sub FROM subscriptions WHERE owner=$1 AND id=$2',[u.id,id])
+  requireThat(item,'Enable notifications on this device first.',409)
+  requireThat(await notify.testPush(item),'The test could not be sent. Enable alerts again or try later.',503)
   res.json({ok:true})
  })
  app.use('/api',(req,res)=>res.status(404).json({message:'Not found.'}))

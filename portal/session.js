@@ -38,6 +38,14 @@ async function push(enable){
  await request('push',{subscription:s.toJSON()})
  flash('Notifications enabled on this device. Disable them before sharing the device.')
 }
+async function testPush(){
+ if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('Open this portal in a supported browser first.')
+ const registration=await navigator.serviceWorker.getRegistration('/')
+ const sub=await registration?.pushManager?.getSubscription()
+ if(!sub)throw Error('Enable notifications on this device first.')
+ await request('push/test',{endpoint:sub.endpoint})
+ flash('Test sent. Check this device’s notifications.')
+}
 let last,checking=false
 async function poll(){
  if(checking||document.hidden||!session?.user||returnToLogin)return
@@ -58,10 +66,10 @@ const openDashboard=async()=>{
  const {user,pilot,publicUrl}=session
  const family=user.role==='parent',page=family?await import('./parent.js'):await import('./staff.js')
  const api={
-  user,pilot,publicUrl,get:()=>request('records'),post:(action,data)=>request('record/'+action,data),
+  user,pilot,temporaryDatabase:session.temporaryDatabase,publicUrl,get:()=>request('records'),post:(action,data)=>request('record/'+action,data),
   logout:async()=>{await request('logout',{});exit()},
   changePassword:()=>{change.querySelector('form').reset();$('#change-note').textContent='';change.showModal()},
-  enablePush:()=>push(true),disablePush:()=>push(false)
+  enablePush:()=>push(true),disablePush:()=>push(false),testPush
  }
  document.title=family?'Childmate | Parent Portal':'Childmate | School Office'
  root.replaceChildren()
@@ -101,6 +109,7 @@ async function init(){
   return openDashboard()
  }
  $('#pilot').hidden=!session.pilot
+ if(!session.temporaryDatabase)$('#pilot').textContent='School pilot · Use sample information only.'
  if(invitation){
   const r=await request('invitation',{code:invitation})
   $('#title').textContent='Set up your account'

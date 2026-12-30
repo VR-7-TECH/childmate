@@ -82,7 +82,7 @@ export function mount(root,api){
   let destroyed=false,busy=false,state,current='home',timer,opener;
   let roster,profiles,ledger,inbox,marksMap,byId;
   const notify=t=>{clearTimeout(timer);msg.textContent=t;timer=setTimeout(()=>{msg.textContent=''},4300)};
-  const pilot=api.pilot?box('pilot-note',b('Temporary pilot · 30-day database. '),'Use fictional information only. Records and accounts may be cleared without warning.'):null;
+  const pilot=api.pilot?box('pilot-note',b(api.temporaryDatabase?'Temporary pilot · 30-day database. ':'School pilot. '),'Use fictional information only.'):null;
   msg.setAttribute('role','status');
   const logo=node('a',{class:'brand',href:api.publicUrl,target:'_blank',rel:'noopener noreferrer','aria-label':'Childmate Play School website'},node('i',{}));
   page.append(node('a',{class:'skip',href:'#cm-school-main'},'Skip to content'),
@@ -437,8 +437,11 @@ export function mount(root,api){
     return [intro('Website alerts','Manage browser notifications on this device.'),
       card(h2('Notifications'),p('Allow notifications when your browser asks. Delivery depends on the device and its notification settings.'),
         mini([['Subscribed devices',state.alerts.subscribers],['Visits today in recent history',recentVisits()]]),
-        box('tip'),buttons(btn('Enable on this device',()=>toggle(api.enablePush),'primary','alerts'),btn('Disable on this device',()=>toggle(api.disablePush)))),
-      card(h2('School WhatsApp'),p(state.alerts.whatsapp||'No number on file'),small('A WhatsApp link opens a draft. A family must tap Send for the school to receive their message.')),
+        box('tip',small('On iPhone, add the portal to your Home Screen from Safari, then open the saved app. A test sends a browser notification only to this device.')),
+        buttons(btn('Enable on this device',()=>toggle(api.enablePush),'primary','alerts'),btn('Send test alert',()=>toggle(api.testPush)),btn('Disable on this device',()=>toggle(api.disablePush)))),
+      card(h2('School WhatsApp'),p(state.alerts.whatsapp||'No number on file'),
+        state.alerts.configured?small('From the receiving phone, send START to the school’s authorised API sender to open a daily alert window. Send STOP to opt out. Free usage and rate limits apply.'):
+          small('Automatic alerts require a separate WhatsApp Business API sender. Use browser alerts while setup is pending. Families can still message the school from the website.')),
       card(h2('Recent site visits'),p('Up to 100 recent events. Repeat visits may appear more than once.'),
         box('log',state.visits.length?[...state.visits].sort(desc).map(v=>box('item',datum('clock','Website visit'),small(when(v.created)))):empty('No visits recorded yet.','alerts')))];
   }

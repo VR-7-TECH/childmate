@@ -26,16 +26,27 @@ const sub = {
 const event = { kind: 'visit', created: new Date().toISOString(), name: 'PII-NEVER-SEND', phone: '55555555' };
 const routes = '/api/whatsapp';
 
-function harness(config = fake) {
+function harness(config = fake, db) {
   const env = { ...config };
   const h = {
-    state: {}, pushes: [], deleted: [], calls: [], time: 1800000000000,
+    state: {}, pushes: [], deleted: [], calls: [], time: 1800000000000, slots: '[]',
     info: {
       id: fake.WHATSAPP_ACCOUNT_ID, service_pricing_policy_info: { policy: 'PAID_EXEMPT' },
-      phone_numbers: { data: [{ id: fake.WHATSAPP_PHONE_ID }] }
+      phone_numbers: { data: [{ id: fake.WHATSAPP_PHONE_ID, display_phone_number: '+1 555 555 0120' }] }
     }
   };
   const alerts = createNotifications({
+    db: db === undefined ? { tx: fn => fn({
+      async rows() { if (h.lockFailure) throw Error('storage error'); },
+      async one(sql, args) {
+        if (sql.startsWith('SELECT')) return { value: h.slots };
+        if (!h.noUpdate) {
+          h.slots = args[1];
+          await h.afterReserve?.();
+          return { key: args[0] };
+        }
+      }
+    }) } : db,
     getState: async () => h.state,
     setState: async obj => { if (h.storageError) throw Error('storage'); h.state = obj; },
     remove: async id => h.deleted.push(id)
@@ -171,11 +182,13 @@ test('only signed START opens a short service window for a fixed text alert', as
   const [check, post] = h.calls;
   assert.equal(check.method, 'GET');
   assert.match(check.url, /service_pricing_policy_info/);
+  assert.match(check.url, /primary_funding_id/);
   assert.equal(post.method, 'POST');
   assert.equal(post.redirect, 'error');
   assert.equal(post.url, 'https://graph.facebook.com/v27.0/' + fake.WHATSAPP_PHONE_ID + '/messages');
   const msg = JSON.parse(post.body);
   assert.equal(msg.type, 'text');
+  assert.equal(msg.messaging_account_id, fake.WHATSAPP_ACCOUNT_ID);
   assert.equal(msg.to, fake.WHATSAPP_RECIPIENT);
   assert.doesNotMatch(post.body, /PII|55555555|template/);
   assert.doesNotMatch(JSON.stringify(h.state), /15555550121|START/);
@@ -223,4 +236,114 @@ test('wrong sender, ambiguous or expiring price policy, API and database failure
     assert.equal(h.pushes.length, 1);
     assert.ok(h.calls.every(call => call.method === 'GET'));
   }
+});
+
+test('staff test push is single-device only, returns acceptance and never invokes WhatsApp', async () => {
+  const h = harness({ ...presentation, ...fake });
+  assert.equal(h.alerts.configured, true);
+  await h.command('START');
+  const device = { id: 'selected', sub };
+  assert.equal(await h.alerts.testPush(device), true);
+  assert.equal(h.pushes.length, 1);
+  assert.deepEqual(JSON.parse(h.pushes[0].payload), {
+    title: 'Childmate Play School', body: 'Test received. Website alerts are enabled on this device.'
+  });
+  h.pushError = 410;
+  assert.equal(await h.alerts.testPush(device), false);
+  assert.deepEqual(h.deleted, ['selected']);
+  h.pushError = 500;
+  assert.equal(await h.alerts.testPush({ id: 'valid', sub }), false);
+  assert.deepEqual(h.deleted, ['selected']);
+  assert.equal(h.calls.length, 0);
+  assert.equal(await harness().alerts.testPush(device), false);
+  assert.equal(await h.alerts.testPush(null), false);
+});
+
+const ordinary = { ...fake, WHATSAPP_FREE_TIER_CONFIRMED: 'true' };
+function regular(db) {
+  const h = harness(ordinary, db);
+  h.info.service_pricing_policy_info.policy = 'REGULAR';
+  return h;
+}
+const sent = h => h.calls.filter(c => c.method === 'POST').length;
+
+test('an unfunded, explicitly approved direct sender can use the ordinary free tier', async () => {
+  const h = regular();
+  assert.equal(h.alerts.configured, true);
+  assert.equal(harness({}, null).alerts.configured, false);
+  assert.equal(regular(null).alerts.configured, false);
+  assert.equal(harness({ ...ordinary, WHATSAPP_NO_BILLING: 'false' }).alerts.configured, false);
+  await h.alerts.notify(event);
+  assert.equal(h.calls.length, 0);
+  await h.command('START');
+  await h.alerts.notify(event);
+  assert.equal(sent(h), 1);
+  assert.match(h.status(), /accepted/);
+  await h.alerts.notify(event);
+  assert.equal(sent(h), 1);
+  assert.match(h.status(), /too close/);
+  h.time += 7000;
+  await h.alerts.notify(event);
+  assert.equal(sent(h), 2);
+  await h.command('STOP');
+  h.time += 8000;
+  await h.alerts.notify(event);
+  assert.equal(sent(h), 2);
+});
+
+test('funding, missing permission, unverifiable sender, blocked quota and late STOP fail closed', async () => {
+  for (const change of [
+    h => { h.info.primary_funding_id = '9999'; }, h => { h.info.primary_funding_id = null; },
+    h => { h.info.primary_funding_id = ''; }, h => { h.info.error = { code: 10 }; },
+    h => { h.info.service_pricing_policy_info.policy = 'UNKNOWN'; },
+    h => { delete h.info.phone_numbers.data[0].display_phone_number; },
+    h => { h.info.phone_numbers.data[0].display_phone_number = '+1 555 555 0121'; },
+    h => { h.info.phone_numbers.data[0].display_phone_number = 'bad'; },
+    h => { h.lockFailure = true; }, h => { h.noUpdate = true; }, h => { h.slots = '{}'; },
+    h => { h.slots = '[1,2,2]'; }, h => { h.slots = JSON.stringify([h.time + 1]); },
+    h => { h.afterReserve = () => h.command('STOP'); },
+    h => { h.afterReserve = () => { h.time += 86400000; }; }
+  ]) {
+    const h = regular();
+    await h.command('START', -3);
+    change(h);
+    await h.alerts.notify(event);
+    assert.equal(sent(h), 0);
+  }
+  const exempt = harness();
+  await exempt.command('START');
+  exempt.info.primary_funding_id = '123';
+  await exempt.alerts.notify(event);
+  assert.equal(sent(exempt), 0);
+});
+
+test('32-day attempt ceiling survives restarts, serializes competing events and ages out in SQL', async t => {
+  const { PGlite } = require('@electric-sql/pglite');
+  const pg = new PGlite('memory://');
+  t.after(() => pg.close());
+  await pg.exec('CREATE TABLE settings (key text PRIMARY KEY, value text NOT NULL)');
+  const db = { tx: fn => pg.transaction(client => fn({
+    rows: async (sql, args) => (await client.query(sql, args)).rows,
+    one: async (sql, args) => (await client.query(sql, args)).rows[0]
+  })) };
+  const h = regular(db);
+  await h.command('START');
+  await Promise.all([h.alerts.notify(event), h.alerts.notify(event), h.alerts.notify(event)]);
+  assert.equal(sent(h), 1);
+  const next = regular(db);
+  await next.command('START');
+  await next.alerts.notify(event);
+  assert.equal(sent(next), 0);
+  const times = Array.from({ length: 900 }, (_, i) => next.time - (900 - i) * 8000);
+  await pg.query('UPDATE settings SET value=$1', [JSON.stringify(times)]);
+  await next.alerts.notify(event);
+  assert.equal(sent(next), 0);
+  assert.match(next.status(), /32-day/);
+  next.time += 32 * 86400000;
+  await next.command('START');
+  await next.alerts.notify(event);
+  assert.equal(sent(next), 1);
+  const [row] = (await pg.query('SELECT * FROM settings')).rows;
+  assert.equal(row.value, JSON.stringify([next.time]));
+  assert.ok(!row.key.includes(fake.WHATSAPP_PHONE_ID));
 });

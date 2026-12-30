@@ -91,7 +91,35 @@ function sameText(a, b) {
 const WINDOW = (24 * 60 - 5) * 60 * 1000;
 const GRAPH = 'https://graph.facebook.com/v27.0/';
 
-function createNotifications({ getState, setState, remove }, dependencies = {}) {
+// Count attempts, including timeouts, over a period longer than any calendar
+// month. Keep the limit and cooldown across restarts, concurrent requests and
+// rotations of the token or number receiving notifications. The provider's
+// no-funding check is still mandatory. This counter cannot see other senders.
+const RESERVATION_PERIOD = 32 * 86400000;
+const ATTEMPTS = 900;
+const COOLDOWN = 7000;
+async function reserve(db, phone, now) {
+  const key = 'whatsapp-attempts:' + crypto.createHash('sha256').update(phone).digest('hex');
+  return db.tx(async t => {
+    await t.rows("INSERT INTO settings(key,value) VALUES($1,'[]') ON CONFLICT DO NOTHING", [key]);
+    const row = await t.one('SELECT value FROM settings WHERE key=$1 FOR UPDATE', [key]);
+    const times = JSON.parse(row.value);
+    const stamp = now();
+    if (!Number.isSafeInteger(stamp) || !Array.isArray(times)
+        || times.some((value, i) => !Number.isSafeInteger(value) || value <= 0 || value > stamp
+          || (i > 0 && value <= times[i - 1]))) throw Error('Invalid alert quota');
+    const live = times.filter(value => stamp - value < RESERVATION_PERIOD);
+    if (live.length >= ATTEMPTS) return 'Paused · rolling 32-day alert limit';
+    if (live.length && stamp - live.at(-1) < COOLDOWN) return 'Skipped · alerts too close together';
+    live.push(stamp);
+    const saved = await t.one('UPDATE settings SET value=$2 WHERE key=$1 RETURNING key',
+      [key, JSON.stringify(live)]);
+    if (saved?.key !== key) throw Error('Unable to reserve alert');
+    return '';
+  });
+}
+
+function createNotifications({ getState, setState, remove, db }, dependencies = {}) {
   const { env = process.env, now = Date.now, fetch = globalThis.fetch } = dependencies;
   const vapidDetails = vapid(env);
   const webPush = vapidDetails && (dependencies.webPush || require('web-push'));
@@ -102,13 +130,15 @@ function createNotifications({ getState, setState, remove }, dependencies = {}) 
     WHATSAPP_ACCOUNT_ID: account, WHATSAPP_PHONE_ID: phone,
     WHATSAPP_RECIPIENT: recipient
   } = env;
+  const allowTier = env.WHATSAPP_FREE_TIER_CONFIRMED === 'true';
   const enabled = WHATSAPP_ENABLED === 'true' && WHATSAPP_NO_BILLING === 'true'
+    && typeof db?.tx === 'function'
     && [token, secret, verify].every(s => typeof s === 'string' && s.trim().length >= 16)
     && [phone, account].every(s => /^\d{5,24}$/.test(s))
     && /^[1-9]\d{7,14}$/.test(recipient);
   // Consent is bound to the app secret, account, sender and recipient.
   const scope = enabled && crypto.createHmac('sha256', secret)
-    .update([account, phone, recipient].join('/')).digest('hex');
+    .update([account, phone, recipient, allowTier ? 'tier' : 'exempt'].join('/')).digest('hex');
   let lastCheck = '';
   let queue = Promise.resolve();
   let halted = false;
@@ -189,9 +219,20 @@ function createNotifications({ getState, setState, remove }, dependencies = {}) 
       await webPush.sendNotification(validate(sub), payload, {
         vapidDetails, TTL: 600, timeout: 8000, agent: pushAgent
       });
+      return true;
     } catch (error) {
-      if (error?.statusCode === 404 || error?.statusCode === 410) await remove(id);
+      if (error?.statusCode === 404 || error?.statusCode === 410) {
+        try { await remove(id); } catch { /* Provider still rejected the subscription. */ }
+      }
+      return false;
     }
+  }
+
+  async function testPush(subscription) {
+    if (!webPush || !subscription?.id || !subscription.sub) return false;
+    return push(subscription, JSON.stringify({
+      title: 'Childmate Play School', body: 'Test received. Website alerts are enabled on this device.'
+    }));
   }
 
   function graph(path, data) {
@@ -210,13 +251,18 @@ function createNotifications({ getState, setState, remove }, dependencies = {}) 
       await initial;
       const consent = await getState();
       if (queue !== initial || !active(consent)) return;
-      // A 24-hour window is necessary but no longer sufficient for zero cost.
-      // Do not assume any monthly free quota remains. Verify sender and policy.
-      const check = await graph(account + '?fields=id,service_pricing_policy_info,phone_numbers%7Bid%7D');
+      // Meta documents the absence of primary_funding_id on a successful
+      // explicit query as an unfunded account. Reject even ambiguous values.
+      const check = await graph(account + '?fields=id,primary_funding_id,service_pricing_policy_info,phone_numbers%7Bid,display_phone_number%7D');
       const info = check.ok && await check.json();
       const policy = info?.service_pricing_policy_info;
-      if (info?.id !== account || policy?.policy !== 'PAID_EXEMPT'
-          || !Array.isArray(info.phone_numbers?.data) || !info.phone_numbers.data.some(p => p?.id === phone)
+      const sender = Array.isArray(info?.phone_numbers?.data)
+        && info.phone_numbers.data.find(p => p?.id === phone);
+      const number = typeof sender?.display_phone_number === 'string'
+        && sender.display_phone_number.replace(/\D/g, '');
+      if (info?.id !== account || info.error || Object.hasOwn(info, 'primary_funding_id')
+          || !(policy?.policy === 'PAID_EXEMPT' || (allowTier && policy?.policy === 'REGULAR'))
+          || !number || !/^[1-9]\d{7,14}$/.test(number) || number === recipient
           || (policy.start_time !== undefined &&
             (!Number.isSafeInteger(policy.start_time) || policy.start_time * 1000 > now()))
           || (policy.end_time !== undefined &&
@@ -224,14 +270,20 @@ function createNotifications({ getState, setState, remove }, dependencies = {}) 
         lastCheck = 'Paused · free delivery unverified';
         return;
       }
-      // Honour a STOP or expiry that occurred while checking the account.
+      if (queue !== initial || !active(consent)) return;
+      const reason = await reserve(db, phone, now);
+      if (reason) { lastCheck = reason; return; }
+      // Honour a STOP or expiry that occurred while checking the account
+      // or reserving the slot. Never refund a reservation or retry a send.
       const settled = queue;
       await settled;
       const current = await getState();
       if (settled !== queue || !active(current) || current.at !== consent.at) return;
       const response = await graph(phone + '/messages', {
-        messaging_product: 'whatsapp', recipient_type: 'individual', to: recipient,
-        type: 'text', text: { preview_url: false, body: 'Childmate Play School\n' + body }
+        messaging_product: 'whatsapp', messaging_account_id: account,
+        recipient_type: 'individual', to: recipient,
+        type: 'text', text: { preview_url: false,
+          body: 'Childmate Play School\n' + body + '\nReply STOP to pause. Help: Childmatehyd@gmail.com' }
       });
       const receipt = response.ok && await response.json();
       lastCheck = receipt?.messages?.[0]?.id ? 'Last alert accepted' : 'Last alert failed';
@@ -248,7 +300,8 @@ function createNotifications({ getState, setState, remove }, dependencies = {}) 
     await Promise.allSettled(jobs);
   }
 
-  return { validate, status, register, notify, publicKey: vapidDetails?.publicKey || '' };
+  return { validate, status, register, notify, testPush, configured: !!enabled,
+    publicKey: vapidDetails?.publicKey || '' };
 }
 
 module.exports = { createNotifications };

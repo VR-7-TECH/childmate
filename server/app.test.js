@@ -10,6 +10,20 @@ const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { randomBytes, randomUUID, createHash } = require('node:crypto');
 const create = require('./app');
+const {pgOptions}=require('./db');
+
+test('Neon transfer requires a direct endpoint and certificate verification', () => {
+  const url='postgresql://example:only-test@ep-abc-123.ap-southeast-1.aws.neon.tech/neondb'
+  const opts=pgOptions(url+'?sslmode=disable&host=somewhere&sslkey=somewhere',true)
+  const parsed=new URL(opts.connectionString)
+  assert.equal(opts.enableChannelBinding,true)
+  assert.equal(parsed.search,'?sslmode=verify-full')
+  assert.equal(parsed.hostname,'ep-abc-123.ap-southeast-1.aws.neon.tech')
+  assert.throws(()=>pgOptions(url.replace('123.','123-pooler.'),true))
+  assert.throws(()=>pgOptions(url.replace('neon.tech','neon.tech.fake.example'),true))
+  assert.throws(()=>pgOptions(url.replace('postgresql:','http:'),true))
+  assert.throws(()=>pgOptions(url.replace('example:only-test@',''),true))
+})
 
 const ORIGIN = 'http://localhost:3000';
 const PUBLIC = 'https://school.example';
@@ -212,6 +226,10 @@ test('school portal lifecycle on a persistent local database', { timeout: 120000
     assert.ok(!(await first.get('session')).publicKey);
     await first.get('pulse', 403);
     await first.post('push', {}, 403);
+    await first.post('push/test', {endpoint:'https://example.org'},403);
+    await guest.post('push/test', {endpoint:'https://example.org'},401);
+    await admin.post('push/test', {endpoint:'https://example.org'},409);
+    assert.equal((await staff.records()).alerts.configured,false);
     await admin.post('push', { subscription: {} }, 400);
     await admin.write('access', { id: adminId, active: false }, 403);
     await staff.write('invite', { role: 'staff', username: 'extra', name: 'Extra' }, 403);
