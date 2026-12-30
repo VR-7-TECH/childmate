@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: childmate-kuntloor
+    runtime: node
+    branch: school-portal
+    plan: free
+    region: singapore
+    autoDeployTrigger: 'off'
+    buildCommand: cd server && npm ci --omit=dev --no-audit --no-fund
+    startCommand: node server/app.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: NODE_ENV
+        value: production
+      - key: PILOT
+        value: 'true'
+      - key: SETUP_HASH
+        sync: false
+      - key: SETUP_UNTIL
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: childmate-kuntloor-data
+          property: connectionString
+      - key: WHATSAPP_RECIPIENT
+        value: '918885171426'
+      - key: WHATSAPP_ENABLED
+        value: 'false'
+databases:
+  - name: childmate-kuntloor-data
+    region: singapore
+    plan: free
+    ipAllowList: []

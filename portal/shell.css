@@ -1,0 +1,35 @@
+@font-face{font-family:DM;src:url(fonts/dm-sans.woff2);font-weight:100 1000;font-display:swap}
+@font-face{font-family:Fred;src:url(fonts/fredoka.woff2);font-weight:300 700;font-display:swap}
+@font-face{font-family:Tel;src:url(fonts/noto-sans-telugu.woff2);font-weight:100 900;font-display:swap}
+body{margin:0;background:#f6f4fb;font:500 16px/1.5 DM,Tel,system-ui,sans-serif}
+[hidden]{display:none!important}
+.portal-login,.sessionbox,.sessionbox *{box-sizing:border-box}
+.portal-login{min-height:100svh;padding:28px 14px;display:grid;place-items:center;background:radial-gradient(ellipse at 0% 0%,#fff1d0 0%,transparent 38%),radial-gradient(ellipse at 98% 80%,#ded3ff,transparent 45%),#f4f0fd}
+.sessionbox{width:min(455px,100%);border-radius:28px;background:#fff;color:#261e4a;padding:clamp(22px,5vw,37px);box-shadow:0 12px 64px #2d135d12}
+.wordmark{display:block;width:168px;aspect-ratio:440/194;background:url(brand.webp) no-repeat 50% 25.05%/185.91% auto;margin:0 auto 28px}
+.sessionbox .kind{font-weight:800;font-size:.73rem;letter-spacing:.09em;color:#6031bd}
+.sessionbox h1,.sessionbox h2{font:620 2.25rem/1.05 Fred,DM,sans-serif;margin:8px 0 10px;letter-spacing:-.025em}
+.sessionbox h2{font-size:1.8rem}
+.sessionbox p{color:#564e6a;margin:8px 0 12px;line-height:1.48;font-size:.96rem}
+.sessionbox input{border-radius:12px;padding:11px 14px;width:100%;border:1px solid #857899;font:500 1rem DM,sans-serif;color:#221b41;min-height:48px;background:white;display:block;margin-top:6px}
+.sessionbox input:read-only{background:#f3f1f9}
+.sessionbox label{font-size:.94rem;font-weight:720;margin-top:14px;display:block}
+.sessionbox button,.sessionbox summary,.sessionbox a{font:700 .93rem DM,sans-serif;cursor:pointer;color:#5c2db2}
+.sessionbox button{border-radius:15px;min-height:44px;border:0;background:transparent;width:100%;padding:8px 12px}
+.sessionbox .violet{margin-top:19px;border-radius:50px;background:#6232bf;color:white;min-height:50px;font-size:1rem}
+.sessionbox button:disabled{opacity:.65}
+.sessionbox .secret{position:relative}
+.sessionbox #reveal{position:absolute;width:auto;top:2px;right:3px}
+.sessionbox #password{padding-right:73px}
+.sessionbox #pilot{border-radius:11px;padding:10px 12px;color:#73430c;background:#fff0cd;font-size:.86rem}
+.sessionbox details{border-top:1px solid #e5dff1;padding-top:15px;margin-top:17px}
+.sessionbox summary{line-height:1.6}
+.sessionbox .quick-links{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:18px}
+.sessionbox .quick-links a{font-size:.85rem}
+.sessionbox [role=status]{color:#923106;font-weight:650}
+.sessionbox [role=status]:empty{display:none}
+.sessionbox :focus-visible{outline:3px solid #168058;outline-offset:3px}
+#flash{position:fixed;z-index:250;left:50%;transform:translateX(-50%);bottom:26px;border-radius:18px;background:#312259;color:white;padding:13px 20px;font-size:16px;box-shadow:0 4px 36px #17112633;width:max-content;max-width:80vw}
+#change{border:0;background:transparent;padding:0;border-radius:26px;width:min(450px,94vw)}
+#change::backdrop{background:#2118368c}
+@media print{#flash,#change{display:none!important}}

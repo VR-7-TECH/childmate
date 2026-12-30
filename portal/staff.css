@@ -1,0 +1,327 @@
+.cm-office * {box-sizing:border-box}
+.cm-office button,
+.cm-office select,
+.cm-office input {font:inherit; color:inherit}
+.cm-office {margin:0; background:#f8f7fb; color:#28204e; font:15px/1.48 "Segoe UI",Arial,sans-serif; --ink:#28204e; --muted:#5b5770; --line:#e7e3ef; --mint:#e1f5e9; --yellow:#ffd367; --orange:#904516}
+.cm-office button,
+.cm-office select,
+.cm-office input {border:1px solid #b6adc9; background:white; cursor:pointer; border-radius:12px; min-height:43px; padding:9px 15px}
+.cm-office button {display:inline-flex; justify-content:center; align-items:center; gap:8px; font-size:14px; font-weight:650; line-height:1.3}
+.cm-office button:hover {border-color:#6143a1; background:#efebfb}
+.cm-office button:active {transform:translateY(1px)}
+.cm-office button:disabled {opacity:.62; cursor:default}
+.cm-office button svg,
+.cm-office svg.i {width:20px; height:20px; flex-shrink:0; vertical-align:middle}
+.cm-office button.primary {background:#6034b1; color:white; border-color:transparent}
+.cm-office button.primary:hover {background:#3f207e}
+.cm-office button.yellow {background:var(--yellow); border:none; color:#2c372b}
+.cm-office button.yellow:hover {background:#ffe8a7}
+.cm-office button.link {color:#52339c; padding:5px 0; font-size:14px; background:none; border:0; text-align:left}
+.cm-office button.link:hover {text-decoration:underline}
+.cm-office button.icon {width:43px; padding:8px; flex:none}
+.cm-office .cluster,
+.cm-office .row,
+.cm-office .id,
+.cm-office .brand,
+.cm-office .grid,
+.cm-office .buttons {display:flex; align-items:center; gap:12px}
+.cm-office .cluster,
+.cm-office .row,
+.cm-office .buttons {flex-wrap:wrap}
+.cm-office .row {justify-content:space-between}
+.cm-office .buttons {gap:8px}
+.cm-office .grid {display:grid; align-items:stretch; gap:18px}
+.cm-office h1,
+.cm-office h2,
+.cm-office h3,
+.cm-office p {margin:0}
+.cm-office h1,
+.cm-office h2,
+.cm-office h3 {line-height:1.15; letter-spacing:-.04em}
+.cm-office h1 {font-size:clamp(28px,3vw,37px)}
+.cm-office h2 {font-size:22px}
+.cm-office h3 {font-size:18px}
+.cm-office p,
+.cm-office small,
+.cm-office .muted {color:var(--muted)}
+.cm-office small,
+.cm-office .fine {font-size:13px}
+.cm-office b {font-weight:650}
+.cm-office main,
+.cm-office button,
+.cm-office a,
+.cm-office select,
+.cm-office input {outline-offset:4px}
+.cm-office *:focus-visible {outline:3px solid #bd5200}
+.cm-office main:focus {outline:none}
+.cm-office aside :focus-visible {outline-color:white}
+.cm-office .skip {position:fixed; left:-1000px; z-index:5}
+.cm-office .skip:focus {top:15px; left:20px; background:white; color:var(--ink); padding:12px}
+.cm-office aside {z-index:2; width:235px; background:#28204e; color:#f9f7ff; position:fixed; inset:0 auto 0 0; padding:32px 20px; overflow:auto; display:flex; flex-direction:column; gap:28px}
+.cm-office .brand {gap:10px; padding-left:6px}
+.cm-office .brand svg {width:40px; flex:none}
+.cm-office .brand strong {display:block; letter-spacing:-.8px; font-size:23px; line-height:1.1}
+.cm-office .brand small {color:#e2dcf4; font-size:12px}
+.cm-office nav {display:grid; gap:7px}
+.cm-office nav button,
+.cm-office aside button {background:transparent; color:#f1edfc; border:0; text-align:left; justify-content:flex-start; gap:13px; min-height:48px}
+.cm-office nav button:hover,
+.cm-office aside button:hover {background:#40366c}
+.cm-office nav button[aria-current] {background:#ffdf7d; color:var(--ink)}
+.cm-office aside footer {margin-top:auto}
+.cm-office aside footer p {border-top:1px solid #635782; padding:20px 7px 0; font-size:13px; color:#ddd7f6}
+.cm-office .cap {font-size:11px; font-weight:750; letter-spacing:1.8px; text-transform:uppercase}
+.cm-office .brand +.cap {color:#d7d1ea; margin:10px 12px -14px}
+.cm-office .badge {font-weight:650; font-size:12px; display:inline-flex; align-items:center; justify-content:center; gap:6px; line-height:1.3; border-radius:10px; padding:6px 10px; background:var(--mint); color:#155347}
+.cm-office .badge.warm {background:#fff0d2; color:#824118}
+.cm-office .badge.cool {background:#e6edfc; color:#305587}
+.cm-office .badge.neutral {background:#f1eff7; color:#435652}
+.cm-office .badge.hot {background:#fce4dc; color:#813727}
+.cm-office .shell {margin-left:235px}
+.cm-office header {background:#fff; border-bottom:1px solid var(--line)}
+.cm-office header .row {margin:auto; max-width:1250px; padding:14px 4%; gap:8px; font-size:14px}
+.cm-office header .cluster {gap:8px}
+.cm-office #reset {min-height:39px}
+.cm-office main {padding:32px 4% 44px; max-width:1250px; margin:auto}
+.cm-office main>*+* {margin-top:22px}
+.cm-office .intro p {margin-top:7px}
+.cm-office .box {border:1px solid var(--line); border-radius:22px; padding:22px; background:white; box-shadow:0 3px 4px #17392d03}
+.cm-office .banner {position:relative; overflow:hidden; background:#452b86; padding:26px 30px; color:white; border-radius:22px; display:flex; align-items:center}
+.cm-office .banner h2 {font-size:clamp(23px,2.4vw,33px); margin:5px 0 9px}
+.cm-office .banner p {color:#e0f2e9}
+.cm-office .banner .cap {color:#ffdb76}
+.cm-office .banner button {margin-top:18px}
+.cm-office .banner>div {max-width:67%; position:relative; z-index:1}
+.cm-office .banner>.art {position:absolute; width:36%; height:100%; right:0; bottom:0}
+.cm-office .stats {grid-template-columns:repeat(3,1fr); gap:15px}
+.cm-office .metric .id {font-weight:600; font-size:14px; color:#4e4669}
+.cm-office .dot {display:grid; place-items:center; flex:none; width:39px; height:39px; background:#e2f5e9; color:#186856; border-radius:13px}
+.cm-office .sun .dot {background:#fff0ca; color:#914815}
+.cm-office .sky .dot {background:#e8ebfb; color:#4f53a0}
+.cm-office .amount {font-size:clamp(25px,2.3vw,34px); letter-spacing:-1.2px; display:block; line-height:1.1; margin:18px 0 7px}
+.cm-office progress {background:#f1eff7; border:0; height:7px; display:block; width:100%; border-radius:6px; overflow:hidden; margin-top:16px; accent-color:#278978}
+.cm-office progress::-webkit-progress-bar {background:#f1eff7}
+.cm-office progress::-webkit-progress-value {border-radius:6px; background:var(--progress,#278978)}
+.cm-office progress::-moz-progress-bar {background:var(--progress,#278978)}
+.cm-office .sun {--progress:#f7b737}
+.cm-office .sky {--progress:#838acc}
+.cm-office .split {grid-template-columns:1.17fr 1fr}
+.cm-office .box h2+p,
+.cm-office .box h3+p {margin-top:5px}
+.cm-office .list {display:grid; margin-top:16px}
+.cm-office .item {padding:14px 0; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; border-top:1px solid #ece8f3}
+.cm-office .item:last-child {padding-bottom:0}
+.cm-office .item p,
+.cm-office .item small {font-size:13px; display:block}
+.cm-office .item b {font-size:15px}
+.cm-office .item .cluster {gap:9px}
+.cm-office .classRow {padding:12px 0 8px}
+.cm-office .classRow progress {margin-top:8px}
+.cm-office .classRow small {font-weight:550}
+.cm-office .filters {gap:14px; display:flex; align-items:end; flex-wrap:wrap}
+.cm-office label {font-size:13px; font-weight:650; display:grid; gap:6px}
+.cm-office input,
+.cm-office select {font-size:15px; font-weight:450; max-width:100%; min-width:0}
+.cm-office .attendance {display:flex; gap:7px; flex-wrap:wrap}
+.cm-office .attendance button {font-size:13px; min-width:82px; padding:9px}
+.cm-office .attendance button[aria-pressed=true] {background:#18594c; border-color:#18594c; color:white}
+.cm-office .attendance button.abs[aria-pressed=true] {background:#934023; border-color:#934023}
+.cm-office .attendance button[aria-pressed=true].blank {background:#51665e; border-color:#51665e}
+.cm-office .value {font-size:21px; font-weight:700; display:block; letter-spacing:-.6px}
+.cm-office .mini {display:flex; flex-wrap:wrap; gap:14px 38px; padding-top:17px; margin-top:18px; border-top:1px solid var(--line)}
+.cm-office .mini small {display:block}
+.cm-office .form {display:grid; gap:17px}
+.cm-office .letter {font-family:"Segoe UI","Noto Sans Telugu","Noto Sans Devanagari",Arial,sans-serif; background:#f0f8f0; border-radius:15px; padding:22px; line-height:1.75; font-size:17px; color:#163f38; white-space:pre-line; user-select:text; overflow-wrap:anywhere}
+.cm-office .tag {display:inline-block; font-size:12px; color:#276153; background:#e2f6e8; border-radius:6px; padding:5px 8px}
+.cm-office dialog {width:min(94%,435px); border:1px solid var(--line); color:var(--ink); background:#fff; padding:23px; border-radius:22px; box-shadow:0 20px 80px #071f2755}
+.cm-office dialog::backdrop {background:#102e32aa}
+.cm-office dialog .row {margin-bottom:16px}
+.cm-office dialog form>.buttons {justify-content:flex-end}
+.cm-office dialog p {font-size:14px}
+.cm-office .toast {position:fixed; bottom:18px; left:50%; transform:translateX(-50%); max-width:95vw; width:max-content; z-index:8; background:#28204e; color:#fff; border-radius:14px; padding:13px 22px; box-shadow:0 5px 30px #17252545}
+.cm-office .toast:empty {display:none}
+.cm-office .print {display:none}
+
+@font-face{font-family:OfficeDM;src:url(/fonts/dm-sans.woff2);font-weight:100 1000;font-display:swap}
+@font-face{font-family:OfficeFred;src:url(/fonts/fredoka.woff2);font-weight:300 700;font-display:swap}
+@font-face{font-family:OfficeTel;src:url(/fonts/noto-sans-telugu.woff2);font-weight:100 900;font-display:swap}
+.cm-office{min-height:100vh; width:100%; max-width:none; font-family:OfficeDM,OfficeTel,"Segoe UI",sans-serif; overflow-wrap:anywhere}
+.cm-office *, .cm-office dialog * {min-width:0}
+.cm-office [hidden]{display:none!important}
+.cm-office .wrapbox{flex:1 1 170px}
+.cm-office .brand{display:block; flex:none; background:white; padding:8px 18px; border-radius:16px}
+.cm-office .brand i{display:block;background:url(/brand.webp) no-repeat 50% 25.05%/185.91% auto; aspect-ratio:440/194; width:100%; filter:brightness(1.07) contrast(1.14)}
+.cm-office h1,.cm-office h2,.cm-office h3{font-family:OfficeFred,OfficeTel,Arial,sans-serif; font-weight:570;letter-spacing:-.012em;color:var(--ink)}
+.cm-office aside{padding:20px 16px; gap:18px}
+.cm-office .brand +.cap{margin:3px 10px -6px}
+.cm-office nav{gap:4px}
+.cm-office aside button{min-height:44px}
+.cm-office aside button.login{font-size:13px}
+.cm-office .banner h2{color:white}
+.cm-office .banner .art{pointer-events:none}
+.cm-office .banner .buttons{margin-top:14px}
+.cm-office .banner .buttons button{margin:0}
+.cm-office header{position:static;width:auto;display:block;padding:0}
+.cm-office header button{min-height:40px;font-size:13px}
+.cm-office .pilot-note,.cm-office .note,.cm-office .warning{padding:12px 16px;font-size:14px;color:#5f400b;background:#fff4d0;border-radius:12px}
+.cm-office .pilot-note{display:block;border-radius:0;text-align:center}
+.cm-office .note{color:#3d3563;background:#f0ebfa}
+.cm-office .failure{color:#932512;background:#fff1ea;font-size:14px;padding:12px;border-radius:12px}
+.cm-office .failure:empty{display:none}
+.cm-office .danger{background:#972c1a;color:white;border:none}
+.cm-office .danger:hover{background:#701f12}
+.cm-office a{color:#52339c;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.cm-office .tabcount{display:inline-block;border-radius:15px;background:#fee7bc;color:#573211;margin-left:auto;padding:2px 8px;font-size:12px}
+.cm-office [aria-current] .tabcount{background:#28204e;color:white}
+.cm-office .item .buttons{max-width:100%}
+.cm-office .tip{margin:9px 0; display:block}
+.cm-office .stack{display:grid;gap:12px}
+.cm-office .blankState{background:#f5f4fa;padding:24px 18px;border-radius:14px}
+.cm-office .blankState p{font-size:14px}
+.cm-office .blankState svg.i{width:25px;height:25px;color:#6341b4;margin-bottom:8px}
+.cm-office .stack article{border-bottom:1px solid var(--line);padding-bottom:14px}
+.cm-office .filters{gap:12px}
+.cm-office .filters label{max-width:100%}
+.cm-office .grid.split{grid-template-columns:minmax(0,1.07fr) minmax(0,1fr)}
+.cm-office input:not([type=checkbox]),.cm-office select,.cm-office textarea{font-size:16px;min-height:46px;max-width:100%;width:100%;border:1px solid #9187a5;box-shadow:none}
+.cm-office textarea{font:400 16px/1.45 OfficeDM,OfficeTel,sans-serif;color:var(--ink);padding:11px;border-radius:11px;resize:vertical}
+.cm-office input[type=text],.cm-office input[type=number],.cm-office textarea{cursor:text}
+.cm-office input[type=checkbox]{width:21px;height:21px;min-height:0;flex-shrink:0;accent-color:#5931b0}
+.cm-office label.check{display:flex;align-items:center;min-height:39px;gap:10px;cursor:pointer}
+.cm-office form{margin:0;padding:0}
+.cm-office fieldset{border-radius:13px;padding:8px 12px;border:1px solid var(--line);margin:0;max-height:245px;overflow:auto}
+.cm-office legend{font-weight:650;font-size:14px}
+.cm-office .narrow{max-width:690px}
+.cm-office .search{flex:1 1 175px;max-width:310px}
+.cm-office details summary{font-weight:650;cursor:pointer;padding:12px 0;color:#462477}
+.cm-office dialog{width:min(94vw,510px);max-height:92vh;max-height:92dvh;overflow:auto;position:fixed;inset:0;margin:auto;outline:none}
+.cm-office dialog::backdrop{background:rgba(30,20,61,.66)}
+.cm-office dialog .row{margin-bottom:15px}
+.cm-office .form{gap:14px}
+.cm-office .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cm-office .wide{display:block;width:100%}
+.cm-office .inbox{max-height:440px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:14px 5px}
+.cm-office .bubble{padding:13px 16px;background:#f4f3fa;border-radius:16px 16px 16px 2px;max-width:min(95%,620px);align-self:start;flex-shrink:0}
+.cm-office .bubble.school{background:#e3f6ee;align-self:end;border-radius:16px 16px 2px 16px}
+.cm-office .bubble p{margin-top:6px;color:var(--ink)}
+.cm-office .story{white-space:pre-wrap;overflow-wrap:anywhere}
+.cm-office .summaryRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+.cm-office .money{font-variant-numeric:tabular-nums}
+.cm-office .form .confirm{display:grid;gap:10px;line-height:1.6}
+.cm-office .form .confirm b{font-size:19px}
+.cm-office .accountName{max-width:300px}
+.cm-office .score{display:flex;gap:7px;flex-wrap:wrap}
+.cm-office .toast{pointer-events:none}
+.cm-office .credit{color:#126553}
+.cm-office article + article{margin-top:14px}
+.cm-office progress{width:100%;max-width:100%;min-width:0}
+.cm-office .log{width:100%;max-height:335px;overflow:auto;padding:2px 5px 12px 0}
+.cm-office dialog button{min-height:44px}
+.cm-office dialog .copyNote{display:block;color:#155347}
+.cm-office .form .askWrap{margin:0}
+.cm-office :focus-visible{outline:3px solid #8b5400;outline-offset:3px}
+.cm-office .banner :focus-visible{outline-color:#fff}
+.cm-office .print{display:none}
+.cm-office .mobileName{display:none}
+.cm-office .ribbon{display:flex;gap:8px;flex-wrap:wrap}
+.cm-office button:focus-visible{z-index:1}
+@media(max-width:1180px){
+.cm-office aside{width:203px;padding:20px 13px}
+.cm-office .shell{margin-left:203px}
+.cm-office main{padding:25px 3%}
+.cm-office .box{padding:18px}
+.cm-office .grid.split{grid-template-columns:1fr}
+.cm-office .metric .id{gap:9px}
+.cm-office .grid{gap:12px}
+.cm-office .metric{padding:16px}
+}
+@media(max-width:930px){
+.cm-office aside{position:static;width:100%;display:block;padding:14px 3%}
+.cm-office aside .cap,.cm-office aside footer{display:none}
+.cm-office .brand{display:inline-block;vertical-align:middle;width:133px;padding:5px 12px;border-radius:12px}
+.cm-office .mobileName{display:inline-block;vertical-align:middle;margin-left:15px;font-weight:700;font-size:15px}
+.cm-office nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:12px;gap:4px}
+.cm-office nav button{justify-content:center;min-height:42px;text-align:center;padding:6px 5px;font-size:13px;gap:6px}
+.cm-office nav button .tabcount{margin:0}
+.cm-office .shell{margin-left:0}
+.cm-office header .row{padding:9px 3%}
+.cm-office .banner{padding:22px}
+}
+@media(max-width:716px){
+.cm-office nav button{flex-direction:column;line-height:1.2;position:relative;min-height:53px;font-size:12px;gap:5px;padding:6px 2px}
+.cm-office nav button .i{width:18px;height:18px}
+.cm-office nav button .tabcount{position:absolute;right:5%;top:1px;font-size:10px;padding:2px 5px}
+.cm-office .stats{grid-template-columns:1fr}
+.cm-office .metric{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 9px;padding:14px}
+.cm-office .metric small{grid-column:1/-1}
+.cm-office .metric .amount{margin:0;font-size:23px;max-width:44vw}
+.cm-office .dot{width:32px;height:32px;border-radius:10px}
+.cm-office .metric .id{font-size:14px}
+.cm-office .metric progress{grid-column:1/-1;margin-top:7px}
+.cm-office header .cluster{font-size:13px}
+.cm-office .banner>div{max-width:100%}
+.cm-office .banner .art{width:33%;height:50%}
+.cm-office .banner h2{font-size:23px}
+.cm-office .banner p{max-width:85%}
+.cm-office .banner{padding:20px}
+.cm-office .banner button{font-size:13px;max-width:72%}
+.cm-office .banner .cap{font-size:10px}
+.cm-office main{padding:22px 4% 40px}
+.cm-office main>*+*{margin-top:16px}
+.cm-office header .row{padding:10px 4%}
+.cm-office header .buttons{gap:6px}
+.cm-office header .buttons button{padding:8px 10px}
+.cm-office header .buttons button svg{height:17px;width:17px}
+.cm-office header #reset{font-size:12px}
+.cm-office h2{font-size:20px}
+.cm-office .item{gap:10px}
+.cm-office .item .buttons{gap:7px}
+.cm-office .item .buttons button{font-size:13px}
+.cm-office .box{border-radius:18px}
+.cm-office .filters label,.cm-office .search{flex:1 1 130px;max-width:100%}
+.cm-office .attendance{width:100%}
+.cm-office .attendance button{flex:1;min-width:0}
+.cm-office .mini{gap:10px 18px}
+.cm-office .value{font-size:18px}
+.cm-office dialog{padding:18px}
+.cm-office .list{margin-top:10px}
+.cm-office .intro p{font-size:14px}
+.cm-office .pair{grid-template-columns:1fr}
+}
+@media(max-width:540px){
+.cm-office nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cm-office nav button{min-height:43px;flex-direction:row;font-size:12px;padding:6px 3px}
+.cm-office nav button .i{width:16px;height:16px}
+.cm-office nav button .tabcount{display:none}
+.cm-office .accountName{max-width:68vw}
+.cm-office .filterAction{width:100%}
+.cm-office .form .buttons{justify-content:flex-start}
+}
+@media(max-width:400px){
+.cm-office nav button{flex-direction:column;font-size:12px;padding:5px 2px}
+.cm-office .item .buttons{width:100%}
+.cm-office .box{padding:14px}
+.cm-office button{font-size:13px}
+.cm-office .banner .art{width:28%;height:47%}
+.cm-office .badge{font-size:11px;padding:5px 7px}
+.cm-office .metric .amount{font-size:21px}
+.cm-office .metric .id{font-size:13px}
+.cm-office .item .buttons .badge{margin-right:auto}
+.cm-office .item .buttons button:not(.icon){flex:1}
+.cm-office .banner>div p{font-size:14px}
+.cm-office .attendance button{padding:8px 4px}
+.cm-office .mobileName{font-size:13px}
+.cm-office .brand{width:110px}
+.cm-office .filters label{flex-basis:100%}
+}
+@media print{
+.cm-office aside,.cm-office header,.cm-office main,.cm-office .toast,.cm-office .skip,.cm-office dialog,.cm-office .pilot-note{display:none!important}
+.cm-office{background:white;color:#132723;min-height:initial}
+.cm-office .shell{margin:0}
+.cm-office .print{display:block}
+.cm-office .print p{margin:10px 0}
+.cm-office .print h2{margin:20px 0 7px}
+.cm-office .print table{width:100%;border-collapse:collapse}
+.cm-office .print td,.cm-office .print th{text-align:left;border-bottom:1px solid #ccc;padding:7px}
+.cm-office .print tr{break-inside:avoid}
+}

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en-IN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#352463"><meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="icon" href="/favicon.svg"><link rel="apple-touch-icon" href="/icon192.png"><link rel="manifest" href="/app.webmanifest">
+<title>Childmate | Family &amp; staff portal</title>
+<link rel="stylesheet" href="shell.css"><link rel="stylesheet" href="staff.css"><link rel="stylesheet" href="parent.css">
+</head><body>
+<div id="portal"><main class="portal-login">
+<section class="sessionbox">
+<a class="wordmark" href="https://vr-7-tech.github.io/childmate/" aria-label="Childmate Play School home"></a>
+<div class="kind" id="kind">KUNTLOOR &nbsp; / &nbsp; SCHOOL PORTAL</div>
+<h1 id="title">Welcome back</h1>
+<p id="explain">Parents and staff, sign in with the account your school created for you.</p>
+<p id="pilot" hidden>School pilot · Use sample information only. The temporary database expires after 30 days.</p>
+<form id="gate" hidden>
+<label id="profile" hidden>Your display name<input id="name" autocomplete="name" maxlength="80"></label>
+<label>Username<input id="username" required minlength="3" maxlength="48" autocapitalize="none" spellcheck="false" autocomplete="username"></label>
+<label id="passlabel" for="password">Password</label>
+<div class="secret"><input id="password" type="password" required autocomplete="current-password" maxlength="128"><button type="button" id="reveal">Show</button></div>
+<button id="enter" class="violet">Sign in</button>
+</form>
+<p id="message" role="status">Connecting securely…</p>
+<details><summary>First visit or forgotten password?</summary><p>Ask the school office for a private setup link. Choose a new password on this device. The link works once. Never send your password to anyone.</p><a href="tel:+918885171426">Call +91 8885 171 426</a></details>
+<div class="quick-links"><a href="https://vr-7-tech.github.io/childmate/#parents">Parent resources</a><a href="https://vr-7-tech.github.io/childmate/">School website ↗</a></div>
+</section></main></div>
+<div id="flash" role="status" hidden></div>
+<dialog id="change" aria-label="Change password"><form class="sessionbox">
+<h2>Change your password</h2><p>Use at least 12 characters. Changing your password signs you out on other devices and resets your notification settings.</p>
+<label>Current password<input id="old" required type="password" autocomplete="current-password" maxlength="128"></label>
+<label>New password<input id="newpw" required type="password" minlength="12" maxlength="128" autocomplete="new-password"></label>
+<p id="change-note" role="status"></p><button class="violet">Save password</button><button type="button" id="cancel">Cancel</button>
+</form></dialog><script type="module" src="session.js"></script>
+</body></html>
