@@ -93,7 +93,7 @@ export function mount(root,api){
   root.replaceChildren(page);
   const options={leadStage:'',leadQuery:'',studCourse:'',studQ:'',studStatus:'active',feeQ:'',feeStatus:'',accountRole:'',accountQ:'',attCourse:'',attDay:'',recipient:'',noticeCourse:''};
   const resetFocus=()=>{main.focus({preventScroll:true});window.scrollTo(0,0)};
-  const go=k=>{if(!state||busy)return;current=k;render();resetFocus()};
+  const go=k=>{if(!state||busy)return;current=k;render();resetFocus();if(k==='alerts')refresh()};
   const jump=(k,t,icon='',cls='link')=>btn(t,()=>go(k),cls,icon);
   const allCourses=[['','All programmes'],...courses];
   const historyName=id=>byId.get(id)?.name||'Former student';
@@ -235,7 +235,7 @@ export function mount(root,api){
       ['Add a student','students',roster.length>0],
       ['Invite a parent','accounts',families],
       ['Invite staff','accounts',staff],
-      ['Set up alerts','alerts',state.alerts.subscribers>0]
+      ['Set up a school device','alerts',state.alerts.subscribers>0]
     ];
     return card(row(h2('Set up your school'),small(instructions.filter(a=>a[2]).length+' of 4 complete')),
       p('Create one account per person. Check the student and guardian before sending a private invitation. An invitation counts when the recipient activates it.'),
@@ -442,32 +442,60 @@ export function mount(root,api){
         catch{area.focus();area.select();feedback.textContent='Link selected. Use your device’s Copy command.'}
       },'primary','copy'))));
   }
+  let pushResult='',pushInfo,shown=false;
+  const updateHistory=()=>{if(current==='alerts'&&!modal.open&&!document.hidden)refresh()};
+  const deviceEvent=e=>{
+    if(e.data?.type==='childmate-alert-click'){updateHistory();return}
+    if(e.data?.type!=='childmate-notification-shown')return;
+    shown=true;
+    pushResult='This browser displayed a Childmate alert. Check your notification centre.';
+    if(pushInfo?.isConnected)pushInfo.textContent=pushResult;
+  };
   function alerts(){
+    pushInfo=node('p',{role:'status'},pushResult);
     async function toggle(fn){
       if(busy)return;lock(true);
-      try{await fn.call(api)}
-      catch(e){notify(errText(e));return}
+      shown=false;
+      const disabling=fn===api.disablePush;
+      pushInfo.textContent=disabling?'Turning off alerts…':fn===api.enablePush?'Choose Allow when prompted. Then we’ll send a test…':'Sending a test…';
+      try{
+        await fn.call(api);
+        if(!shown)pushResult=disabling?'Alerts are off on this device.':'Test sent. Check this device’s notifications. If it hasn’t appeared, check your phone settings before sending another test.';
+      }
+      catch(e){pushResult=errText(e)}
       finally{lock(false)}
+      pushInfo.textContent=pushResult;
       await refresh();
     }
     const statusText=node('span',{role:'status'},'Checking this device…');
+    const enable=btn('Enable on this device',()=>toggle(api.enablePush),'primary','alerts');
+    const test=btn('Send test alert',()=>toggle(api.testPush));
+    const disable=btn('Disable on this device',()=>toggle(api.disablePush));
+    const guidance=p('Use your own phone. Tap Enable on this device, then Allow. We’ll send one test notification to this browser.');
+    const install=box('tip',small('On Android, open the portal in Chrome. On iPhone, use Safari → Share → Add to Home Screen. Open the saved app, sign in and choose Alerts.'));
     if(api.deviceStatus)api.deviceStatus().then(mode=>{
+      const enabled=mode==='enabled';
+      enable.hidden=enabled||mode==='unsupported';
+      test.hidden=disable.hidden=!enabled;
+      guidance.hidden=mode!=='off';
+      install.hidden=enabled;
+      if(enabled)test.classList.add('primary');
       statusText.textContent=({
-        enabled:'This device is registered. Send a test alert to confirm delivery.',
+        enabled:'This device is registered. You can send another test below.',
         off:'Alerts are off on this device. Enable them below to receive website visits.',
-        blocked:'Notifications are blocked. Allow them for this site in your phone or browser settings and try again.',
+        blocked:'Notifications are blocked. Allow them for this site in your phone or browser settings, then return and tap Enable on this device.',
         unsupported:'This browser does not support push alerts. On iPhone, open the portal from your Home Screen.'
       })[mode]||'Refresh to check this device again.';
     }).catch(()=>{statusText.textContent='Could not check this device. Refresh and try again.'});
-    return [intro('Website alerts','Manage browser notifications on this device.'),
-      card(h2('Notifications'),api.deviceStatus?box('tip',statusText):null,p('Allow notifications when your browser asks. Delivery depends on the device and its notification settings.'),
+    return [intro('Website alerts','Get a notification when someone visits the school website.'),
+      card(h2('Notifications'),api.deviceStatus?box('tip',statusText):null,
+        guidance,buttons(enable,test,disable),pushInfo,install,
         mini([['Subscribed devices',state.alerts.subscribers],['Visits today in recent history',recentVisits()]]),
-        box('tip',small('On iPhone, add the portal to your Home Screen from Safari, then open the saved app. A test sends a browser notification only to this device.')),
-        buttons(btn('Enable on this device',()=>toggle(api.enablePush),'primary','alerts'),btn('Send test alert',()=>toggle(api.testPush)),btn('Disable on this device',()=>toggle(api.disablePush)))),
+        small('The device count covers the whole school. Disable alerts before sharing your phone.')),
       card(h2('School WhatsApp'),p(state.alerts.whatsapp||'No number on file'),
         state.alerts.configured?small('From the receiving phone, send START to the school’s authorised API sender to open a daily alert window. Send STOP to opt out. Free usage and rate limits apply.'):
           small('Automatic alerts require a separate WhatsApp Business API sender. Use browser alerts while setup is pending. Families can still message the school from the website.')),
-      card(h2('Recent site visits'),p('Up to 100 recent events. Repeat visits may appear more than once.'),
+      card(h2('Recent site visits'),p('Up to 100 visits. To avoid duplicate alerts, repeat openings in the same tab count once every 30 minutes.'),
         box('log',state.visits.length?[...state.visits].sort(desc).map(v=>box('item',datum('clock','Website visit'),small(when(v.created)))):empty('No visits recorded yet.','alerts')))];
   }
   function printView(){
@@ -492,6 +520,14 @@ export function mount(root,api){
       card(row(h2('Recent visits'),jump('alerts','Visit history','arrow')),p(plural(recentVisits(),'visit')+' today among the last 100 events. Repeat visits are included.'))];
   }
   main.replaceChildren(intro('School office','Loading school records…'));
+  if(api.deviceStatus){
+    window.addEventListener('childmate-visit',updateHistory);
+    navigator.serviceWorker?.addEventListener?.('message',deviceEvent);
+  }
   refresh();
-  return ()=>{destroyed=true;clearTimeout(timer);closeDialog();page.remove();state=null};
+  return ()=>{
+    window.removeEventListener('childmate-visit',updateHistory);
+    if(api.deviceStatus)navigator.serviceWorker?.removeEventListener?.('message',deviceEvent);
+    destroyed=true;clearTimeout(timer);closeDialog();page.remove();state=null
+  };
 }

@@ -10,11 +10,11 @@ if(!invitation){
  $('#roles').hidden=false
  $(staffIntro?'#staffLogin':'#parentLogin').setAttribute('aria-current','page')
  $('#title').textContent=staffIntro?'Staff dashboard':'Parent portal'
- $('#explain').textContent=wantAlerts?'Sign in to enable website alerts on this device.':staffIntro?'Manage your class, follow up on enquiries and reply to families.':'Check attendance, view fee records and send a message to the school.'
+ $('#explain').textContent=wantAlerts?'Sign in with your activated staff account. First visit? Use your private setup link before enabling alerts.':staffIntro?'Manage your class, follow up on enquiries and reply to families.':'Check attendance, view fee records and send a message to the school.'
  document.title='Childmate | '+$('#title').textContent
  $('#example').href='/try.html?view='+(staffIntro?'staff':'parent')
  $('#example').textContent=staffIntro?'Try the staff demo ↗':'Try the parent demo ↗'
- $('#explore').hidden=false
+ $('#explore').hidden=wantAlerts
 }
 function flash(msg){$('#flash').textContent=msg;$('#flash').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#flash').hidden=true,6500)}
 function exit(){
@@ -51,11 +51,23 @@ async function initialSession(){
   await new Promise(resolve=>setTimeout(resolve,1200*(attempt+1)))
  }
 }
+async function readyWorker(){
+ let timeout
+ try{
+  return await Promise.race([
+   navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready),
+   new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('The notification service is taking too long. Refresh and try again.')),15000)})
+  ])
+ }finally{clearTimeout(timeout)}
+}
 async function push(enable){
- if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw Error('Use a supported browser. On iPhone, add this portal to the Home Screen, then open it there.')
- if(enable&&(await Notification.requestPermission())!=='granted')throw Error('Notifications are blocked. Allow notifications in your browser settings.')
- await navigator.serviceWorker.register('/sw.js')
- const registration=await navigator.serviceWorker.ready
+ if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw Error('Open this page in Chrome on Android. On iPhone, add the portal to the Home Screen in Safari and open the saved app.')
+ if(enable&&Notification.permission!=='granted'){
+  const permission=await Notification.requestPermission()
+  if(permission==='denied')throw Error('Notifications are blocked. Allow them in your browser settings and try again.')
+  if(permission!=='granted')throw Error('Permission was not granted. Choose Enable on this device and tap Allow.')
+ }
+ const registration=await readyWorker()
  let s=await registration.pushManager.getSubscription()
  if(!enable){
   if(s){await request('push',{unsubscribe:true,endpoint:s.endpoint});await s.unsubscribe()}
@@ -67,7 +79,8 @@ async function push(enable){
   s=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})
  }
  await request('push',{subscription:s.toJSON()})
- flash('Notifications enabled on this device. Disable them before sharing the device.')
+ // Test only the browser that explicitly opted in. The server also checks ownership.
+ await sendDeviceTest(s.endpoint)
 }
 async function deviceStatus(){
  if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))return 'unsupported'
@@ -83,8 +96,10 @@ async function testPush(){
  const registration=await navigator.serviceWorker.getRegistration('/')
  const sub=await registration?.pushManager?.getSubscription()
  if(!sub)throw Error('Enable notifications on this device first.')
- await request('push/test',{endpoint:sub.endpoint})
- flash('Test sent. Check this device’s notifications.')
+ await sendDeviceTest(sub.endpoint)
+}
+async function sendDeviceTest(endpoint){
+ await request('push/test',{endpoint})
 }
 let last,checking=false
 async function poll(){
@@ -96,7 +111,10 @@ async function poll(){
    if(!c.user||c.user.id!==session.user.id)exit()
   }else{
    const r=await request('pulse')
-   if(last&&r.latest!==last.latest)flash('New website visit. Open Alerts and refresh to view the time.')
+   if(last&&r.latest!==last.latest){
+    flash('New website visit. Open Alerts to view the time.')
+    window.dispatchEvent(new Event('childmate-visit'))
+   }
    if(last&&r.enquiry!==last.enquiry)flash('A new admissions enquiry is available.')
    last=r
   }
@@ -138,8 +156,9 @@ form.onsubmit=async e=>{
  try{
   const data={username:$('#username').value,password:$('#password').value}
   if(invitation)Object.assign(data,{code:invitation,name:$('#name').value})
-  await request(invitation?'activate':'login',data)
-  form.reset();location.replace(invitation?'/':route)
+  const result=await request(invitation?'activate':'login',data)
+  const next=invitation?(result.user.role==='admin'?'/?for=staff&open=alerts':'/'):route
+  form.reset();location.replace(next)
  }catch(e){info.textContent=e.message;submit.disabled=false}
 }
 async function init(){
@@ -154,7 +173,10 @@ async function init(){
   $('#title').textContent=r.initial?'Set up the school office':'Set up your account'
   $('#kind').textContent='CHILDMATE  /  '+r.role.toUpperCase()
   $('#explain').textContent='Use a private password of at least 12 characters. Save your username and password for your next visit.'
-  if(r.initial){$('#profile').hidden=false;$('#name').required=true;$('#username').placeholder='Choose a username'}
+  if(r.initial){
+   $('#profile').hidden=false;$('#name').required=true;$('#username').placeholder='Choose a username'
+   $('#explain').textContent='Create your private school sign-in with a password of at least 12 characters. Save these details. Next, you can enable and test website alerts on this device.'
+  }
   else{$('#username').value=r.username;$('#username').readOnly=true}
   $('#passlabel').textContent='Choose a password'
   $('#password').autocomplete='new-password';$('#password').minLength=12
