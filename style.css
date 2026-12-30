@@ -172,7 +172,7 @@ footer{background:var(--wash);padding:52px 0 24px}
 .btn:hover,.watch:hover,.floating:hover,a.insta:hover,.circle:hover,.bento button:hover,.news button:hover{transform:translateY(-3px);box-shadow:0 8px 22px #41306220}
 .primary:hover{background:var(--deep)}
 .glass:hover{background:#ffffff14}
-.outline:hover,.choices button:hover,.programmes button:hover,.rowitem:hover{background:var(--wash);border-color:var(--purple)}
+.outline:hover,.choices button:hover:not([aria-pressed=true]),.programmes button:hover:not([aria-pressed=true]),.rowitem:hover{background:var(--wash);border-color:var(--purple)}
 .gallery button:hover img,.bento button:hover b{transform:scale(1.055)}
 }
 
@@ -193,7 +193,7 @@ dialog.wide{width:min(860px,94vw)}
 #panel .note{font-size:.91rem;margin:13px 0 0;color:var(--body)}
 #panel .box{border-radius:15px;padding:16px 17px;background:var(--wash);margin-top:16px;font-size:.98rem;color:var(--ink)}
 label{display:block;font-weight:680;margin:15px 0 6px}
-select,input{display:block;padding:9px 12px;width:100%;min-width:0;height:49px;border-radius:12px;border:1px solid #9f98ba;background:white;max-width:100%}
+select,input{display:block;padding:9px 12px;width:100%;min-width:0;height:49px;border-radius:12px;border:1px solid #807495;background:white;max-width:100%}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .two>div{min-width:0}
 .whatsapp{background:#087549;color:white}
