@@ -253,7 +253,7 @@ async function waitForOffice(){
   if(attempt){
    if(document.hidden||!navigator.onLine)return false;
    await new Promise(resolve=>setTimeout(resolve,Math.min(1500*2**(attempt-1),12000)));
-   if(document.hidden||Date.now()>=until)return false;
+   if(document.hidden||!navigator.onLine||Date.now()>=until)return false;
   }
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),8500);
@@ -264,18 +264,26 @@ async function waitForOffice(){
  }
  return false;
 }
-async function registerVisit(){
- if(!location.href.startsWith('https://vr-7-tech.github.io/childmate/'))return;
+// Re-arm just one foreground event if the page was interrupted before posting.
+function deferVisit(){
  if(document.visibilityState!=='visible'){
-  document.addEventListener('visibilitychange',registerVisit,{once:true});return;
+  document.addEventListener('visibilitychange',registerVisit,{once:true});return true;
  }
+ if(!navigator.onLine){
+  window.addEventListener('online',registerVisit,{once:true});return true;
+ }
+ return false;
+}
+async function registerVisit(){
+ if(!location.href.startsWith('https://vr-7-tech.github.io/childmate/')||deferVisit())return;
  const key='childmate-last-open',now=Date.now();
  try{
   const last=Number(sessionStorage.getItem(key));
   if(last>0&&last<=now&&now-last<1800000)return;
   sessionStorage.removeItem(key);
  }catch{}
- if(!await waitForOffice())return;
+ const ready=await waitForOffice();
+ if(deferVisit()||!ready)return;
  fetch(schoolPortal+'api/visit',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',mode:'cors',headers:{'Content-Type':'application/json'},body:'{}',keepalive:true})
  .then(async r=>{
   if(!r.ok||(await r.json()).ok!==true)return;
