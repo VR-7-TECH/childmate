@@ -10,7 +10,7 @@ if(!invitation){
  $('#roles').hidden=false
  $(staffIntro?'#staffLogin':'#parentLogin').setAttribute('aria-current','page')
  $('#title').textContent=staffIntro?'Staff dashboard':'Parent portal'
- $('#explain').textContent=wantAlerts?'Sign in with your activated staff account. First visit? Use your private setup link before enabling alerts.':staffIntro?'Manage your class, follow up on enquiries and reply to families.':'Check attendance, view fee records and send a message to the school.'
+ $('#explain').textContent=wantAlerts?'Sign in to enable website alerts on this device. First visit? Activate your staff account with your private setup link.':staffIntro?'Manage your class, follow up on enquiries and reply to families.':'Check attendance, view fee records and send a message to the school.'
  document.title='Childmate | '+$('#title').textContent
  $('#example').href='/try.html?view='+(staffIntro?'staff':'parent')
  $('#example').textContent=staffIntro?'Try the staff demo ↗':'Try the parent demo ↗'
