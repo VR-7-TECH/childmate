@@ -1,0 +1,42 @@
+@font-face{font-family:DM;src:url(fonts/dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+@font-face{font-family:Fred;src:url(fonts/fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  margin:0;display:grid;place-items:center;min-height:100vh;min-height:100svh;
+  padding:clamp(12px,4vw,42px);color:#231d46;font:500 1rem/1.5 DM,system-ui,sans-serif;
+  background:radial-gradient(ellipse at 0% 0%,#fff1d0,transparent 42%),
+             radial-gradient(ellipse at 98% 80%,#ded3ff,transparent 46%),#f6f3ff
+}
+main{
+  width:min(100%,30rem);text-align:center;border:1px solid #ece8f7;
+  background:#fff;border-radius:28px;padding:clamp(20px,6vw,38px) clamp(16px,5vw,40px) 12px;
+  box-shadow:0 12px 64px #2d135d12;overflow-wrap:anywhere;min-width:0
+}
+header{display:flex;gap:.5rem;align-items:center;justify-content:space-between;text-align:right;color:#625b79;font-size:.83rem;font-weight:650}
+.brand{display:block;width:min(49%,9rem);aspect-ratio:440/194;background:url(assets/brand.webp) no-repeat 50% 25.05%/185.91% auto}
+.campus{display:block;width:min(88%,16rem);margin:clamp(1rem,4vh,2rem) auto 1rem}
+h1{margin:0 0 .9rem;font:610 clamp(1.95rem,7vw,2.4rem)/1.1 Fred,DM,sans-serif;letter-spacing:-.022em}
+strong{font-weight:750;color:#49239a}
+p{color:#504d66;margin:.6rem auto 0;max-width:35ch;text-wrap:pretty}
+.dots{display:inline-flex;align-items:center;gap:4px;margin-right:.35rem;vertical-align:.08em}
+.dots i{width:7px;height:7px;border-radius:50%;background:#6433c3}
+.dots i:nth-child(2){background:#f6ae12;animation-delay:.14s}
+.dots i:nth-child(3){background:#df507b;animation-delay:.28s}
+@media (prefers-reduced-motion:no-preference){
+  .checking i{animation:hop 1.32s ease-in-out infinite}
+  @keyframes hop{0%,46%,100%{transform:translateY(0)}23%{transform:translateY(-5px)}}
+}
+body:not(.checking) .dots{display:none}
+button,a{font:inherit;font-weight:720;color:#5427aa;text-decoration:underline;text-underline-offset:4px;cursor:pointer;touch-action:manipulation}
+button,a:not(.brand){min-height:46px;display:inline-flex;justify-content:center;align-items:center}
+.actions{display:flex;flex-wrap:wrap;gap:.25rem 1.2rem;align-items:center;justify-content:center;margin:1.5rem 0 1.1rem}
+button{padding:10px 20px;border:1px solid #6433c3;border-radius:99px;background:#6433c3;color:white;text-decoration:none}
+.checking button{color:#452097;background:#f6f3ff;border-color:#bba5e3}
+button:hover{background:#452097;color:white}
+a:hover{color:#301969}
+footer{border-top:1px solid #e6e2f1;padding-top:.45rem;font-size:.91rem;color:#504d66}
+footer a{white-space:nowrap;margin-left:2px}
+:focus-visible{outline:3px solid #234eef;outline-offset:4px}
+@media(max-height:620px){.campus{width:11rem;margin:.65rem auto}main{padding-top:16px}.actions{margin:.9rem 0}}
+@media(max-width:355px){.actions{gap:.3rem .9rem}button{padding-inline:15px}}

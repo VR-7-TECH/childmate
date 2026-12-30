@@ -108,7 +108,7 @@ function film(){
 const resourcesLink=()=>'<button class="txt back" data-do="portal">'+icon('arrow-left')+t('All parent resources','అన్ని వివరాలు')+'</button>';
 const schoolPortal="https://childmate-kuntloor-a5md.onrender.com/";
 function portal(){
- display(heading(t('Parent Portal','తల్లిదండ్రుల కోసం'))+'<p>'+t('Sign in to check attendance, fees and messages. New to the portal? Ask the school office for a private invitation. Weekly resources below are open to everyone.','హాజరు, ఫీజు వివరాలు, సందేశాల కోసం మీ ఖాతాతో లాగిన్ అవ్వండి. కొత్త ఖాతా కోసం పాఠశాల కార్యాలయాన్ని సంప్రదించండి. కింది వివరాలు అందరికీ అందుబాటులో ఉంటాయి.')+'</p><div class="row">'+linkTo(schoolPortal+'?for=parent',t('Sign in to Parent Portal','తల్లిదండ్రుల లాగిన్'),'users-round',false,'primary')+'</div>'+resources.map(([key,g,en,te])=>more(key,t(en,te),g)).join('')+more('help',t('Ask on WhatsApp','వాట్సాప్‌లో అడగండి'),'chat'),'portal');
+ display(heading(t('Parent Portal','తల్లిదండ్రుల కోసం'))+'<p>'+t('Sign in to check attendance, fees and messages. New to the portal? Ask the school office for a private invitation. Weekly resources below are open to everyone.','హాజరు, ఫీజు వివరాలు, సందేశాల కోసం మీ ఖాతాతో లాగిన్ అవ్వండి. కొత్త ఖాతా కోసం పాఠశాల కార్యాలయాన్ని సంప్రదించండి. కింది వివరాలు అందరికీ అందుబాటులో ఉంటాయి.')+'</p><div class="row">'+linkTo('portal.html?for=parent',t('Sign in to Parent Portal','తల్లిదండ్రుల లాగిన్'),'users-round',false,'primary')+'</div>'+resources.map(([key,g,en,te])=>more(key,t(en,te),g)).join('')+more('help',t('Ask on WhatsApp','వాట్సాప్‌లో అడగండి'),'chat'),'portal');
 }
 function mealPlan(){
  display(heading(t('Weekly meal plan','వారపు ఆహార పట్టిక'))+'<div class="choices" id="week" role="group" aria-label="'+t('Day','వారం')+'">'+meals.map(([name],i)=>'<button data-day="'+i+'">'+say(name)+'</button>').join('')+'</div><div id="menu-day" aria-live="polite"></div><p class="note">'+t('The school chart also lists one boiled egg and milk daily. Check with the school about packing food and any allergies or substitutions.','ఆహార పట్టికలో ప్రతిరోజూ ఒక ఉడికించిన గుడ్డు, పాలు కూడా ఉన్నాయి. ఏవి పంపాలి, అలర్జీలు, ప్రత్యామ్నాయాల గురించి స్కూల్‌ను సంప్రదించండి.')+'</p><div class="row">'+action('chart',t('Full chart','పూర్తి పట్టిక'),'image')+action('ask:food',t('Ask about meals','భోజనం వివరాలు'),'chat','outline')+'</div>'+resourcesLink(),'menu');
@@ -245,7 +245,26 @@ function showVisitReceipt(){
   item.hidden=false;
  }
 }
-function registerVisit(){
+// Only retry the public readiness read during a slow server start.
+// The visit itself is posted at most once per page load.
+async function waitForOffice(){
+ const until=Date.now()+105000;
+ for(let attempt=0;attempt<11&&Date.now()<until;attempt++){
+  if(attempt){
+   if(document.hidden||!navigator.onLine)return false;
+   await new Promise(resolve=>setTimeout(resolve,Math.min(1500*2**(attempt-1),12000)));
+   if(document.hidden||Date.now()>=until)return false;
+  }
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),8500);
+  try{
+   const r=await fetch(schoolPortal+'readyz',{credentials:'omit',referrerPolicy:'no-referrer',mode:'cors',cache:'no-store',redirect:'error',signal:controller.signal});
+   if(r.status===200&&/^text\/plain(?:;|$)/i.test(r.headers.get('content-type')||'')&&(await r.text()).trim()==='Ready')return true;
+  }catch{}finally{clearTimeout(timer)}
+ }
+ return false;
+}
+async function registerVisit(){
  if(!location.href.startsWith('https://vr-7-tech.github.io/childmate/'))return;
  if(document.visibilityState!=='visible'){
   document.addEventListener('visibilitychange',registerVisit,{once:true});return;
@@ -256,6 +275,7 @@ function registerVisit(){
   if(last>0&&last<=now&&now-last<1800000)return;
   sessionStorage.removeItem(key);
  }catch{}
+ if(!await waitForOffice())return;
  fetch(schoolPortal+'api/visit',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',mode:'cors',headers:{'Content-Type':'application/json'},body:'{}',keepalive:true})
  .then(async r=>{
   if(!r.ok||(await r.json()).ok!==true)return;
