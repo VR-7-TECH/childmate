@@ -106,8 +106,9 @@ function film(){
  $('video').play().catch(()=>{});
 }
 const resourcesLink=()=>'<button class="txt back" data-do="portal">'+icon('arrow-left')+t('All parent resources','అన్ని వివరాలు')+'</button>';
+const schoolPortal="https://childmate-kuntloor-a5md.onrender.com/";
 function portal(){
- display(heading(t('Parent Portal','తల్లిదండ్రుల కోసం'))+'<p>'+t('Plan the week or reach the right person at school. For individual updates, please speak to the school office.','వారపు వివరాలు ఇక్కడ చూడండి. మీ చిన్నారికి సంబంధించిన ప్రత్యేక సమాచారం కోసం స్కూల్ ఆఫీస్‌ను సంప్రదించండి.')+'</p>'+resources.map(([key,g,en,te])=>more(key,t(en,te),g)).join('')+more('help',t('Ask on WhatsApp','వాట్సాప్‌లో అడగండి'),'chat'),'portal');
+ display(heading(t('Parent Portal','తల్లిదండ్రుల కోసం'))+'<p>'+t('Use your school account to check attendance, fee records and messages. Weekly resources below are open to everyone.','హాజరు, ఫీజు వివరాలు, సందేశాల కోసం మీ ఖాతాతో లాగిన్ అవ్వండి. కింది వివరాలు అందరికీ అందుబాటులో ఉంటాయి.')+'</p><div class="row">'+linkTo(schoolPortal,t('Sign in to Parent Portal','తల్లిదండ్రుల లాగిన్'),'users-round',false,'primary')+'</div>'+resources.map(([key,g,en,te])=>more(key,t(en,te),g)).join('')+more('help',t('Ask on WhatsApp','వాట్సాప్‌లో అడగండి'),'chat'),'portal');
 }
 function mealPlan(){
  display(heading(t('Weekly meal plan','వారపు ఆహార పట్టిక'))+'<div class="choices" id="week" role="group" aria-label="'+t('Day','వారం')+'">'+meals.map(([name],i)=>'<button data-day="'+i+'">'+say(name)+'</button>').join('')+'</div><div id="menu-day" aria-live="polite"></div><p class="note">'+t('The school chart also lists one boiled egg and milk daily. Check with the school about packing food and any allergies or substitutions.','ఆహార పట్టికలో ప్రతిరోజూ ఒక ఉడికించిన గుడ్డు, పాలు కూడా ఉన్నాయి. ఏవి పంపాలి, అలర్జీలు, ప్రత్యామ్నాయాల గురించి స్కూల్‌ను సంప్రదించండి.')+'</p><div class="row">'+action('chart',t('Full chart','పూర్తి పట్టిక'),'image')+action('ask:food',t('Ask about meals','భోజనం వివరాలు'),'chat','outline')+'</div>'+resourcesLink(),'menu');
@@ -211,7 +212,7 @@ function resource(key){
  display(heading(t(en,te))+'<p>'+body+'</p>'+contacts+'<div class="row">'+action('ask:'+k,button,'chat')+(key==='bus'?linkTo($('.top .address').href,t('Get directions','స్కూల్ దారి'),'map-pin'):key==='fees'?linkTo('Childmate.pdf',t('Brochure','బ్రోచర్'),'download',true):key==='playtime'?action('gallery:7',t('View photos','ఫొటోలు'),'images','outline'):'')+'</div>'+resourcesLink(),key);
 }
 function privacy(){
- display(heading(t('Privacy','గోప్యత'))+'<p>'+t('This site prepares your enquiry in the browser. It has no student database or tracking pixels. The web host may process routine connection logs.','మీ సందేశం మీ బ్రౌజర్‌లో తయారవుతుంది. ఈ వెబ్‌సైట్‌లో విద్యార్థుల డేటాబేస్ లేదా ట్రాకింగ్ పిక్సెల్స్ లేవు. హోస్టింగ్ సంస్థ కనెక్షన్ వివరాలు నమోదు చేయవచ్చు.')+'</p><p>'+t('When you open a draft, your chosen app receives its contents. Tap Send for the school to receive it. WhatsApp, email, Instagram and Google Maps apply their own privacy rules. Keep health details, photos and student documents out of enquiries.','సందేశాన్ని తెరిచినప్పుడు సమాచారం మీరు ఎంచుకున్న యాప్‌కు వెళ్తుంది. మీరు పంపిన తర్వాతే స్కూల్‌కు అందుతుంది. వాట్సాప్, ఇమెయిల్, ఇన్‌స్టాగ్రామ్, గూగుల్ మ్యాప్స్‌కి వేర్వేరు గోప్యతా విధానాలు ఉంటాయి. ఆరోగ్య వివరాలు, ఫొటోలు, పత్రాలు పంపవద్దు.')+'</p><p>'+t('The cover portrait is illustrative. The campus gallery shows the Kuntloor school.','ముఖచిత్రం ఉదాహరణ కోసం. గ్యాలరీలో కుంట్లూరు స్కూల్ ఫొటోలు ఉన్నాయి.')+'</p>'+linkTo('mailto:Childmatehyd@gmail.com','Childmatehyd@gmail.com','mail'),'privacy');
+ display(heading(t('Privacy','గోప్యత'))+'<p>'+t('This site prepares enquiries in your browser. To alert the school to visits, it records the time a page opens, without a name, phone number or visitor profile. Visit times are cleared after about seven days. A tab remembers its last alert for 30 minutes to avoid repeats. Hosting providers may process connection logs.','విచారణ సందేశం మీ బ్రౌజర్‌లో తయారవుతుంది. సందర్శనల గురించి స్కూల్‌కు తెలియజేయడానికి పేరు, ఫోన్ నంబర్, వ్యక్తిగత వివరాలు లేకుండా పేజీ తెరిచిన సమయం మాత్రమే నమోదవుతుంది. సుమారు ఏడు రోజుల తర్వాత ఈ సమాచారం తొలగిస్తాము. మళ్లీ అలర్ట్ రాకుండా 30 నిమిషాల పాటు ట్యాబ్‌లో సమయం గుర్తుంటుంది. హోస్టింగ్ సంస్థలు కనెక్షన్ వివరాలు నమోదు చేయవచ్చు.')+'</p><p>'+t('The separate school portal uses a sign-in cookie. Staff can access school records. Parents see only linked children and shared notices. Use fictional details during the pilot.','స్కూల్ పోర్టల్‌లో లాగిన్ కోసం కుకీ వాడతాము. సిబ్బందికి స్కూల్ రికార్డులు అందుబాటులో ఉంటాయి. తల్లిదండ్రులకు వారి ఖాతాతో అనుసంధానించిన పిల్లల వివరాలు, నోటీసులు మాత్రమే కనిపిస్తాయి. పరీక్ష దశలో కల్పిత వివరాలనే వాడండి.')+'</p><p>'+t('When you open a draft, your chosen app receives its contents. Tap Send for the school to receive it. WhatsApp, email, Instagram and Google Maps apply their own privacy rules. Keep health details, photos and student documents out of enquiries.','సందేశాన్ని తెరిచినప్పుడు సమాచారం మీరు ఎంచుకున్న యాప్‌కు వెళ్తుంది. మీరు పంపిన తర్వాతే స్కూల్‌కు అందుతుంది. వాట్సాప్, ఇమెయిల్, ఇన్‌స్టాగ్రామ్, గూగుల్ మ్యాప్స్‌కి వేర్వేరు గోప్యతా విధానాలు ఉంటాయి. ఆరోగ్య వివరాలు, ఫొటోలు, పత్రాలు పంపవద్దు.')+'</p><p>'+t('The cover portrait is illustrative. The campus gallery shows the Kuntloor school.','ముఖచిత్రం ఉదాహరణ కోసం. గ్యాలరీలో కుంట్లూరు స్కూల్ ఫొటోలు ఉన్నాయి.')+'</p>'+linkTo('mailto:Childmatehyd@gmail.com','Childmatehyd@gmail.com','mail'),'privacy');
 }
 document.addEventListener('click',e=>{
  const item=e.target.closest('[data-do]');if(!item)return;
@@ -234,3 +235,16 @@ document.addEventListener('click',e=>{
 });
 render();
 
+
+// Empty public event. No user data, credentials or referring URLs.
+function registerVisit(){
+ if(!location.href.startsWith('https://vr-7-tech.github.io/childmate/'))return;
+ if(document.visibilityState!=='visible'){
+  document.addEventListener('visibilitychange',registerVisit,{once:true});return;
+ }
+ const key='childmate-last-open',now=Date.now();
+ try{const last=Number(sessionStorage.getItem(key));if(last<=now&&now-last<1800000)return}catch{}
+ fetch(schoolPortal+'api/visit',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',mode:'cors',headers:{'Content-Type':'application/json'},body:'{}',keepalive:true})
+ .then(r=>{if(r.ok)sessionStorage.setItem(key,String(now))}).catch(()=>{});
+}
+registerVisit();
