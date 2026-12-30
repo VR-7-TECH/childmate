@@ -46,7 +46,7 @@ export function mount(root, api) {
     return formats.get(key).format(date);
   };
   const time = (date,mode) => date ? '<time datetime="'+escape(date)+'">'+escape(fmt(date,mode))+'</time>' : '';
-  const pilot = () => t('Temporary pilot. Use fictional details only. Records may be reset.','ఇది తాత్కాలిక పరీక్ష మాత్రమే. కల్పిత వివరాలే వాడండి. రికార్డులు తొలగించవచ్చు.');
+  const pilot = () => t('School pilot · Use sample information only.','పరీక్ష కోసం నమూనా వివరాలు మాత్రమే వాడండి.');
   const errorText = e => e?.message || t('Unable to reach the school. Please try again.','స్కూల్ సర్వర్‌కు కనెక్ట్ కాలేదు. మళ్ళీ ప్రయత్నించండి.');
   const empty = text => '<p class="pf-empty">'+text+'</p>';
   const heading = (key,title) => '<h2 id="pf-'+key+'"><span class="pf-badge pf-'+key+'-badge">'+icon(key)+'</span>'+title+'</h2>';

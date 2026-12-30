@@ -79,7 +79,7 @@ export function mount(root,api){
   const nav=node('nav',{'aria-label':'School office'}),main=node('main',{id:'cm-school-main',tabindex:-1});
   const msg=box('toast'),modal=node('dialog',{'aria-labelledby':'cm-dialog-title'}),print=box('print'),warn=node('div',{class:'failure',role:'alert'});
   const refreshBtn=btn('Refresh',()=>refresh({withToast:true}),'','reset');
-  let destroyed=false,busy=false,state,current='home',timer,opener;
+  let destroyed=false,busy=false,state,current=api.startAt==='alerts'?'alerts':'home',timer,opener;
   let roster,profiles,ledger,inbox,marksMap,byId;
   const notify=t=>{clearTimeout(timer);msg.textContent=t;timer=setTimeout(()=>{msg.textContent=''},4300)};
   const pilot=api.pilot?box('pilot-note',b(api.temporaryDatabase?'Temporary pilot · 30-day database. ':'School pilot. '),'Use fictional information only.'):null;
@@ -226,6 +226,21 @@ export function mount(root,api){
       return box('classRow',row(b(c),small(n+' of '+kids.length+' present')),bar(n,kids.length,c+' present'));
     });
   }
+  function firstSteps(){
+    if(!admin)return null;
+    const families=state.users.some(a=>a.role==='parent'&&a.active&&a.claimed);
+    const staff=state.users.some(a=>a.role==='staff'&&a.active&&a.claimed);
+    if(families&&staff&&state.alerts.subscribers>0)return null;
+    const instructions=[
+      ['Add a student','students',roster.length>0],
+      ['Invite a parent','accounts',families],
+      ['Invite staff','accounts',staff],
+      ['Set up alerts','alerts',state.alerts.subscribers>0]
+    ];
+    return card(row(h2('Set up your school'),small(instructions.filter(a=>a[2]).length+' of 4 complete')),
+      p('Create one account per person. Check the student and guardian before sending a private invitation. An invitation counts when the recipient activates it.'),
+      box('launch-steps',instructions.map(([label,view,done],i)=>btn((done?'✓ ':i+1+'. ')+label,()=>go(view),done?'done':''))));
+  }
   function home(){
     const follow=queue(),n=follow.length,open=total(roster,state.today,'Unmarked');
     const action=n?btn('Review next enquiry',()=>editLead(follow[0]),'yellow','arrow'):roster.length?jump('roll','Open register','roll','yellow'):jump('students','View students','students','yellow');
@@ -233,6 +248,7 @@ export function mount(root,api){
       intro('School overview',dateText(state.today,true)+' · Kuntloor',jump('report','View report','report','')),
       box('banner',box('',box('cap','Today at Childmate'),h2(n?plural(n,'follow-up')+(n===1?' is':' are')+' due':'No follow-ups due'),
         p(!roster.length?'Add your first class to start taking attendance.':open?plural(open,'attendance entry','attendance entries')+' still to mark.':'Today’s attendance is complete.'),action),illustration()),
+      ...(admin?[firstSteps()].filter(Boolean):[]),
       stats(),
       box('grid split',
         card(row(h2('Follow-up queue'),jump('leads','All enquiries','arrow')),box('list',n?follow.slice(0,4).map(l=>leadItem(l,true)):empty('New family enquiries and due follow-ups will appear here.','leads'))),
@@ -434,8 +450,17 @@ export function mount(root,api){
       finally{lock(false)}
       await refresh();
     }
+    const statusText=node('span',{role:'status'},'Checking this device…');
+    if(api.deviceStatus)api.deviceStatus().then(mode=>{
+      statusText.textContent=({
+        enabled:'This device is registered. Send a test alert to confirm delivery.',
+        off:'Alerts are off on this device. Enable them below to receive website visits.',
+        blocked:'Notifications are blocked. Allow them for this site in your phone or browser settings and try again.',
+        unsupported:'This browser does not support push alerts. On iPhone, open the portal from your Home Screen.'
+      })[mode]||'Refresh to check this device again.';
+    }).catch(()=>{statusText.textContent='Could not check this device. Refresh and try again.'});
     return [intro('Website alerts','Manage browser notifications on this device.'),
-      card(h2('Notifications'),p('Allow notifications when your browser asks. Delivery depends on the device and its notification settings.'),
+      card(h2('Notifications'),api.deviceStatus?box('tip',statusText):null,p('Allow notifications when your browser asks. Delivery depends on the device and its notification settings.'),
         mini([['Subscribed devices',state.alerts.subscribers],['Visits today in recent history',recentVisits()]]),
         box('tip',small('On iPhone, add the portal to your Home Screen from Safari, then open the saved app. A test sends a browser notification only to this device.')),
         buttons(btn('Enable on this device',()=>toggle(api.enablePush),'primary','alerts'),btn('Send test alert',()=>toggle(api.testPush)),btn('Disable on this device',()=>toggle(api.disablePush)))),
@@ -451,7 +476,7 @@ export function mount(root,api){
       const selected=roster.filter(k=>k.course===c);
       return [c,selected.length,...marks.map(m=>total(selected,state.today,m))];
     });
-    return [h2('Childmate Play School · Office summary'),p('Kuntloor · '+dateText(state.today,true)+(api.pilot?' · Temporary pilot':'')+' · Staff only'),
+    return [h2('Childmate Play School · Office summary'),p('Kuntloor · '+dateText(state.today,true)+(api.pilot?' · School pilot':'')+' · Staff only'),
       h2('Attendance today'),table(['Programme','Active',...marks],reportRows),h2('Admissions'),table(['Stage','Enquiries'],stages.map(stage=>[stage,state.leads.filter(l=>l.stage===stage).length])),
       p(plural(queue().length,'follow-up')+' due'),h2('All recorded fees'),table(['Charges','Payments','Outstanding','Credits'],[[rs(billed),rs(paid),rs(due),rs(credits)]]),
       h2('Recent website activity'),p(plural(recentVisits(),'visit')+' today among the last 100 events. Repeat visits are included.')];

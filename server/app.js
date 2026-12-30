@@ -5,10 +5,10 @@ const {registerAuth,gate}=require('./security')
 const {requireThat,allowed,getState,action,token,digest,text,newLead}=require('./records')
 const {createNotifications}=require('./notifications')
 const publicUrl='https://vr-7-tech.github.io/childmate/'
-async function create(config=process.env){
+async function create(config=process.env, injectedDb){
  const origin=config.RENDER_EXTERNAL_URL||config.APP_ORIGIN
  if(!origin||new URL(origin).origin!==origin||(!origin.startsWith('https://')&&!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin)))throw Error('Invalid APP_ORIGIN')
- const db=await connect(config),app=express(),pilot=config.PILOT!=='false',limit=gate()
+ const db=injectedDb||await connect(config),app=express(),pilot=config.PILOT!=='false',limit=gate()
  const pubOrigin=new URL(config.PUBLIC_URL||publicUrl).origin
  const pushKeys=require('web-push').generateVAPIDKeys()
  await db.rows("INSERT INTO settings(key,value) VALUES('push',$1) ON CONFLICT DO NOTHING",[JSON.stringify(pushKeys)])
@@ -48,7 +48,7 @@ async function create(config=process.env){
   trigger('visit',created)
  })
  app.post('/api/enquiry',async(req,res)=>{
-  requireThat(!pilot,'Use WhatsApp to reach the school during the pilot.',409)
+  requireThat(!pilot&&config.PUBLIC_INTAKE==='true','Use the school website to contact the office on WhatsApp.',409)
   limit('enquiry',req.ip,5,600000)
   requireThat(req.body.consent===true&&!req.body.website)
   const data=newLead(req.body)
@@ -105,6 +105,13 @@ async function create(config=process.env){
    await t.rows('INSERT INTO subscriptions(id,owner,sub) VALUES($1,$2,$3::jsonb) ON CONFLICT(id) DO UPDATE SET owner=excluded.owner,sub=excluded.sub',[id,u.id,JSON.stringify(sub)])
   })
   res.json({ok:true})
+ })
+ app.post('/api/push/status',async(req,res)=>{
+  const u=await auth(db,req,false);allowed(u.role!=='parent')
+  limit('push-status',u.id,30,60000)
+  const id=digest(text(req.body.endpoint,2048))
+  const registered=await db.one('SELECT id FROM subscriptions WHERE owner=$1 AND id=$2',[u.id,id])
+  res.json({registered:!!registered})
  })
  app.post('/api/push/test',async(req,res)=>{
   const u=await auth(db,req)

@@ -10,18 +10,20 @@
 <section class="sessionbox">
 <a class="wordmark" href="https://vr-7-tech.github.io/childmate/" aria-label="Childmate Play School home"></a>
 <div class="kind" id="kind">KUNTLOOR &nbsp; / &nbsp; SCHOOL PORTAL</div>
+<nav id="roles" hidden aria-label="Choose sign-in view"><a id="parentLogin" href="/?for=parent">Parents</a><a id="staffLogin" href="/?for=staff">Staff</a></nav>
 <h1 id="title">Welcome back</h1>
 <p id="explain">Parents and staff, sign in with the account your school created for you.</p>
-<p id="pilot" hidden>School pilot · Use sample information only. The temporary database expires after 30 days.</p>
+<p id="pilot" hidden>School pilot · Use sample information only.</p>
 <form id="gate" hidden>
 <label id="profile" hidden>Your display name<input id="name" autocomplete="name" maxlength="80"></label>
 <label>Username<input id="username" required minlength="3" maxlength="48" autocapitalize="none" spellcheck="false" autocomplete="username"></label>
-<label id="passlabel" for="password">Password</label>
+<label class="passlabel" id="passlabel" for="password">Password</label>
 <div class="secret"><input id="password" type="password" required autocomplete="current-password" maxlength="128"><button type="button" id="reveal">Show</button></div>
 <button id="enter" class="violet">Sign in</button>
 </form>
-<p id="message" role="status">Connecting securely…</p>
-<details><summary>First visit or forgotten password?</summary><p>Ask the school office for a private setup link. Choose a new password on this device. The link works once. Never send your password to anyone.</p><a href="tel:+918885171426">Call +91 8885 171 426</a></details>
+<p id="message" role="status" aria-live="polite">Connecting securely…</p>
+<div id="explore" hidden><a href="/try.html?view=parent" id="example">Try the parent demo</a><span>Fictional records only</span></div>
+<details id="helpAccess"><summary>First visit or forgotten password?</summary><p>Ask the school office for a private setup link. Choose a new password on this device. The link works once. Never send your password to anyone.</p><a href="tel:+918885171426">Call +91 8885 171 426</a></details>
 <div class="quick-links"><a href="https://vr-7-tech.github.io/childmate/#parents">Parent resources</a><a href="https://vr-7-tech.github.io/childmate/">School website ↗</a></div>
 </section></main></div>
 <div id="flash" role="status" hidden></div>

@@ -33,3 +33,18 @@ body{margin:0;background:#f6f4fb;font:500 16px/1.5 DM,Tel,system-ui,sans-serif}
 #change{border:0;background:transparent;padding:0;border-radius:26px;width:min(450px,94vw)}
 #change::backdrop{background:#2118368c}
 @media print{#flash,#change{display:none!important}}
+
+/* Signed-in destinations still come only from the authenticated account. */
+#roles {display:flex;gap:4px;background:#f0ecfa;border-radius:15px;padding:4px;margin:14px 0 21px}
+#roles a {flex:1;display:grid;place-items:center;border-radius:11px;min-height:43px;text-decoration:none;color:#514562}
+#roles [aria-current] {background:white;box-shadow:0 2px 8px #32137010;color:#5224a3;font-weight:800}
+#roles a:hover,#explore a:hover {color:#321468;text-decoration:underline}
+.sessionbox .wordmark{display:block;margin-bottom:20px;width:155px}
+.sessionbox .passlabel{margin-bottom:6px}
+.sessionbox .kind{text-align:center}
+#explore{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:16px 0}
+#explore a{display:inline-flex;align-items:center;min-height:34px;font-size:.91rem}
+#explore span{color:#665977;font-size:.81rem}
+.sessionbox button.violet:hover{background:#4e21a3}
+.sessionbox{border:1px solid #e7ddf7}
+@media (max-width:480px){.portal-login{padding:12px}.sessionbox{padding:21px;border-radius:23px}.sessionbox h1{font-size:2rem}.sessionbox .wordmark{margin-bottom:12px;width:138px}#roles{margin:12px 0 18px}}

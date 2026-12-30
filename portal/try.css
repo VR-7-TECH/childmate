@@ -1,0 +1,44 @@
+.preview,.preview *{box-sizing:border-box}
+.preview{background:#fff6d7;color:#33275d;border-bottom:1px solid #e9dfc8}
+.preview-inner{display:flex;align-items:center;gap:12px;max-width:1190px;padding:12px clamp(14px,3vw,36px);margin:auto}
+.preview-label{display:grid;margin-right:auto;font-size:.85rem;line-height:1.42;color:#51465c}
+.preview-label strong{display:flex;gap:9px;align-items:center;color:#312553;font-size:1rem;font-weight:830}
+.preview-label i{width:11px;height:11px;background:#ffb929;transform:rotate(25deg);border-radius:3px}
+.preview-choice{display:flex;padding:3px;background:#fffefa;border:1px solid #e3d9c6;border-radius:32px}
+.preview button,.preview a,#help button{border:none;cursor:pointer;color:#462783;font:750 .91rem DM,sans-serif;min-height:44px;border-radius:28px;padding:9px 10px;background:none}
+.preview a{display:flex;align-items:center;text-decoration:none;white-space:nowrap}
+.preview-choice button{min-width:80px;color:#3e3455}
+.preview button:hover,.preview a:hover{background:#ebe5fa}
+.preview button[aria-pressed=true],#help button{background:#58329f;color:white}
+.preview :focus-visible,#help :focus-visible{outline:3px solid #036452;outline-offset:3px}
+#help{padding:26px;color:#302550;background:white;width:min(88vw,420px);box-sizing:border-box;border:none;border-radius:24px;line-height:1.5}
+#help::backdrop{background:#2118369e}
+#help h2{margin:0;font:600 1.9rem Fred,DM,sans-serif}
+#help p{color:#544967}
+#help ol{padding-left:1.3rem}
+#help li{margin-bottom:9px}
+#help button{width:100%}
+#stage a[href^="tel:"]{display:none}
+@media screen and (min-width:931px){body[data-panel=staff] .preview{margin-left:203px}}
+@media screen and (min-width:1181px){body[data-panel=staff] .preview{margin-left:235px}}
+@media(max-width:650px){
+  .preview-inner{display:grid;grid-template-columns:1fr auto auto;gap:6px;padding:10px 13px}
+  .preview-label{grid-column:1/-1;font-size:.8rem}
+  .preview-label strong{font-size:.92rem}
+  .preview-choice{justify-self:start;width:min(100%,196px)}
+  .preview-choice button{min-width:0;flex:1}
+  .preview button,.preview a{font-size:.85rem;padding:9px 8px}
+}
+@media(max-width:335px){.preview-inner{padding-inline:8px;gap:3px}.preview button,.preview a{padding:8px 5px}}
+@media print{
+  .preview,#help{display:none!important}
+  .cm-parent .pf-paper::before,.cm-office .print::before{content:"SAMPLE DATA  ·  CHILDMATE DEMO";display:block;font:800 12pt DM,sans-serif;letter-spacing:1pt;border-bottom:2px solid;padding-bottom:7pt;margin-bottom:9pt}
+}
+#stage .cm-office dialog::before,#stage .cm-parent #pf-compose::before{
+  display:block;margin-bottom:10px;color:#644217;background:#fff5d4;
+  font:700 .82rem/1.45 DM,Tel,sans-serif;padding:8px 12px;border-radius:9px;
+  content:"Demo · Changes stay on this page."
+}
+#stage .cm-parent #pf-compose::before{content:"Demo · Try a reply in Staff → Messages."}
+#stage .cm-parent:lang(te) #pf-compose::before{content:"డెమో · మీరు రాసే సందేశం ఈ పేజీలోనే ఉంటుంది."}
+#stage .cm-office .toast:not(:empty)::before{content:"Demo · ";color:#ffe3a2}

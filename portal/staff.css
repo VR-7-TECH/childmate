@@ -325,3 +325,7 @@
 .cm-office .print td,.cm-office .print th{text-align:left;border-bottom:1px solid #ccc;padding:7px}
 .cm-office .print tr{break-inside:avoid}
 }
+.cm-office .launch-steps{margin-top:15px;display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(157px,100%),1fr))}
+.cm-office .launch-steps button{justify-content:flex-start;padding:12px 14px;background:#f5f1ff;color:#51249b;border:1px solid #d4c2ef}
+.cm-office .launch-steps button.done{background:#e3f8e9;color:#175935;border-color:#b5dfc1}
+.cm-office .launch-steps button:hover{border-color:currentColor}

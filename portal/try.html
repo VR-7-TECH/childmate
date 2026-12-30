@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#28204e">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
+  <link rel="icon" href="/favicon.svg">
+  <title>Childmate · Interactive demo</title>
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="staff.css">
+  <link rel="stylesheet" href="parent.css">
+  <link rel="stylesheet" href="try.css">
+</head>
+<body>
+  <section class="preview" aria-label="Interactive demo">
+    <div class="preview-inner">
+      <div class="preview-label">
+        <strong><i aria-hidden="true"></i>School demo</strong>
+        <span>Use sample details only. Changes stay in this tab until you reload.</span>
+      </div>
+      <div class="preview-choice" role="group" aria-label="View as">
+        <button type="button" data-view="parent">Parent</button>
+        <button type="button" data-view="staff">Staff</button>
+      </div>
+      <button type="button" id="guide" aria-haspopup="dialog">Try it</button>
+      <a href="/" rel="noreferrer">Sign in ↗</a>
+    </div>
+  </section>
+  <div id="stage"><noscript>Enable JavaScript to try this interactive demo.</noscript></div>
+  <dialog id="help" aria-labelledby="help-heading">
+    <h2 id="help-heading">Try both sides</h2>
+    <p>Everything in this demo is fictional. No messages, alerts or calls leave this page.</p>
+    <ol>
+      <li>In <b>Parent</b>, send a sample message to the office.</li>
+      <li>Switch to <b>Staff</b> and open <b>Messages</b> to reply. Try marking Aarav’s attendance too.</li>
+      <li>Switch back to <b>Parent</b> to see your reply and attendance update.</li>
+    </ol>
+    <p>School records, account settings and device alerts require a school sign-in. Only an administrator can invite users or record fees.</p>
+    <button type="button" id="done">Got it</button>
+  </dialog>
+  <script type="module" src="try.js"></script>
+</body>
+</html>

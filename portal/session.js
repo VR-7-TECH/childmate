@@ -1,12 +1,26 @@
 const $=s=>document.querySelector(s),root=$('#portal'),form=$('#gate'),submit=$('#enter'),info=$('#message'),change=$('#change')
 let session,cleanup,timer,toastTimer,returnToLogin=false
 const invitation=new URLSearchParams(location.hash.slice(1)).get('activate')
+const search=new URLSearchParams(location.search)
+const wantAlerts=search.get('open')==='alerts'
+const staffIntro=search.get('for')==='staff'||wantAlerts
+const route=wantAlerts?'/?for=staff&open=alerts':staffIntro?'/?for=staff':'/?for=parent'
 if(location.hash)history.replaceState(null,'',location.pathname)
+if(!invitation){
+ $('#roles').hidden=false
+ $(staffIntro?'#staffLogin':'#parentLogin').setAttribute('aria-current','page')
+ $('#title').textContent=staffIntro?'Staff dashboard':'Parent portal'
+ $('#explain').textContent=wantAlerts?'Sign in to enable website alerts on this device.':staffIntro?'Manage your class, follow up on enquiries and reply to families.':'Check attendance, view fee records and send a message to the school.'
+ document.title='Childmate | '+$('#title').textContent
+ $('#example').href='/try.html?view='+(staffIntro?'staff':'parent')
+ $('#example').textContent=staffIntro?'Try the staff demo ↗':'Try the parent demo ↗'
+ $('#explore').hidden=false
+}
 function flash(msg){$('#flash').textContent=msg;$('#flash').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#flash').hidden=true,6500)}
 function exit(){
  if(returnToLogin)return
  returnToLogin=true;clearInterval(timer);cleanup?.();root.replaceChildren();change.close()
- location.replace('/')
+ location.replace(session?.user?.role==='parent'?'/?for=parent':'/?for=staff')
 }
 async function request(path,body){
  const options={cache:'no-store',credentials:'same-origin'}
@@ -37,6 +51,15 @@ async function push(enable){
  }
  await request('push',{subscription:s.toJSON()})
  flash('Notifications enabled on this device. Disable them before sharing the device.')
+}
+async function deviceStatus(){
+ if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))return 'unsupported'
+ if(Notification.permission==='denied')return 'blocked'
+ if(Notification.permission!=='granted')return 'off'
+ const registration=await navigator.serviceWorker.getRegistration('/')
+ const sub=await registration?.pushManager?.getSubscription()
+ if(!sub)return 'off'
+ return (await request('push/status',{endpoint:sub.endpoint})).registered?'enabled':'off'
 }
 async function testPush(){
  if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('Open this portal in a supported browser first.')
@@ -69,7 +92,7 @@ const openDashboard=async()=>{
   user,pilot,temporaryDatabase:session.temporaryDatabase,publicUrl,get:()=>request('records'),post:(action,data)=>request('record/'+action,data),
   logout:async()=>{await request('logout',{});exit()},
   changePassword:()=>{change.querySelector('form').reset();$('#change-note').textContent='';change.showModal()},
-  enablePush:()=>push(true),disablePush:()=>push(false),testPush
+  enablePush:()=>push(true),disablePush:()=>push(false),testPush,deviceStatus,startAt:wantAlerts?'alerts':'home'
  }
  document.title=family?'Childmate | Parent Portal':'Childmate | School Office'
  root.replaceChildren()
@@ -99,7 +122,7 @@ form.onsubmit=async e=>{
   const data={username:$('#username').value,password:$('#password').value}
   if(invitation)Object.assign(data,{code:invitation,name:$('#name').value})
   await request(invitation?'activate':'login',data)
-  form.reset();location.replace('/')
+  form.reset();location.replace(invitation?'/':route)
  }catch(e){info.textContent=e.message;submit.disabled=false}
 }
 async function init(){
@@ -109,14 +132,14 @@ async function init(){
   return openDashboard()
  }
  $('#pilot').hidden=!session.pilot
- if(!session.temporaryDatabase)$('#pilot').textContent='School pilot · Use sample information only.'
  if(invitation){
   const r=await request('invitation',{code:invitation})
-  $('#title').textContent='Set up your account'
+  $('#title').textContent=r.initial?'Set up the school office':'Set up your account'
   $('#kind').textContent='CHILDMATE  /  '+r.role.toUpperCase()
   $('#explain').textContent='Use a private password of at least 12 characters. Save your username and password for your next visit.'
   if(r.initial){$('#profile').hidden=false;$('#name').required=true;$('#username').placeholder='Choose a username'}
   else{$('#username').value=r.username;$('#username').readOnly=true}
+  $('#passlabel').textContent='Choose a password'
   $('#password').autocomplete='new-password';$('#password').minLength=12
   submit.textContent='Activate account'
  }

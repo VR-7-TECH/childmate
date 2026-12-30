@@ -98,7 +98,7 @@ async function fixture(t) {
 
 test('school portal lifecycle on a persistent local database', { timeout: 120000 }, async t => {
   const f = await fixture(t);
-  await f.start({ PILOT: 'false' });
+  await f.start({ PILOT: 'false', PUBLIC_INTAKE: 'true' });
   const guest = f.client(), admin = f.client(), staff = f.client(), first = f.client(), second = f.client();
   const initial = { ...account, code: setup };
   const one = { name: 'Example One', course: 'Nursery', active: true };
@@ -229,6 +229,16 @@ test('school portal lifecycle on a persistent local database', { timeout: 120000
     await first.post('push/test', {endpoint:'https://example.org'},403);
     await guest.post('push/test', {endpoint:'https://example.org'},401);
     await admin.post('push/test', {endpoint:'https://example.org'},409);
+    const endpoint='https://example.org'
+    await first.post('push/status',{endpoint},403)
+    await guest.post('push/status',{endpoint},401)
+    assert.deepEqual(await admin.post('push/status',{endpoint}),{registered:false})
+    const id=require('./records').digest(endpoint)
+    await f.db.rows("INSERT INTO subscriptions(id,owner,sub) VALUES($1,$2,'{}'::jsonb)",[id,adminId])
+    assert.deepEqual(await admin.post('push/status',{endpoint}),{registered:true})
+    assert.deepEqual(await staff.post('push/status',{endpoint}),{registered:false})
+    await admin.post('push',{unsubscribe:true,endpoint})
+    assert.deepEqual(await admin.post('push/status',{endpoint}),{registered:false})
     assert.equal((await staff.records()).alerts.configured,false);
     await admin.post('push', { subscription: {} }, 400);
     await admin.write('access', { id: adminId, active: false }, 403);

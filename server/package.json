@@ -6,6 +6,7 @@
     "node": ">=22 <25"
   },
   "scripts": {
+    "postinstall": "node check-portals.js --render-build",
     "start": "node app.js",
     "test": "node --test --test-concurrency=1 app.test.js migrate.test.js notiftest.js",
     "local": "node --env-file=.env app.js"
