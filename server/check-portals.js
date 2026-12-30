@@ -120,6 +120,13 @@ async function exercise(db) {
       }
     }
     const guest = makeClient(), owner = makeClient(), visitor = makeClient(site)
+    stage = 'readiness'
+    const ready = await fetch(origin + '/readyz', {headers:{Origin:site},signal:AbortSignal.timeout(20000)})
+    assert.equal(ready.status, 200)
+    assert.equal(ready.headers.get('access-control-allow-origin'), site)
+    assert.equal(ready.headers.get('set-cookie'), null)
+    assert.match(ready.headers.get('content-type'), /^text\/plain/)
+    assert.equal(await ready.text(), 'Ready')
     stage = 'ownership'
     await guest('records', undefined, 401)
     assert.equal((await guest('session')).pilot,false)

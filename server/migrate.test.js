@@ -45,6 +45,20 @@ test('PostgreSQL handoff', {timeout:90000}, async t=>{
  const empty=async()=>assert.deepEqual(await read(b,"SELECT to_regclass('public.settings')::text AS s"),[{s:null}])
  try {
   await a.exec(schema+seed)
+  await t.test('a cold connection can recover, permanent errors fail immediately',async()=>{
+   let attempts=0
+   const sleepy={async connect(){
+    if(++attempts===1)throw Object.assign(Error('temporary'),{code:'57P03'})
+    return target.connect()
+   }}
+   await assert.rejects(transfer({source:null,target:sleepy}),/source check/)
+   assert.equal(attempts,2)
+   let rejected=0
+   const denied={async connect(){rejected++;throw Object.assign(Error('private'),{code:'28P01'})}}
+   await assert.rejects(transfer({source:null,target:denied}),/destination check/)
+   assert.equal(rejected,1)
+   await empty()
+  })
   await t.test('empty destination fails closed when source is missing',async()=>{
    await assert.rejects(transfer({source:null}),/source check/)
    await empty()

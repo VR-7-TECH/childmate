@@ -31,6 +31,23 @@ async function create(config=process.env, injectedDb){
  // Server starts listening only after schema and database checks pass. Do not wake
  // an idle database on each of the platform's frequent health probes.
  app.get('/healthz',(req,res)=>res.send('Ready'))
+ // The school launch page can wait for both the web host and the database.
+ // Share a single read across simultaneous opens. Never send account data.
+ let readyUntil=0, probing
+ app.get('/readyz',async(req,res)=>{
+  res.vary('Origin')
+  if(req.get('Origin')!==pubOrigin)return res.sendStatus(403)
+  res.set({'Access-Control-Allow-Origin':pubOrigin,'Cross-Origin-Resource-Policy':'cross-origin'})
+  res.type('text/plain')
+  if(Date.now()>=readyUntil){
+   probing??=db.one('SELECT 1 AS available').then(row=>{
+    if(row?.available!==1)throw Error('Unavailable')
+    readyUntil=Date.now()+15000
+   }).finally(()=>{probing=null})
+   try{await probing}catch{return res.status(503).send('Starting')}
+  }
+  res.send('Ready')
+ })
  notify.register(app,express)
  app.use(express.json({limit:'64kb',inflate:false}))
  const announce=async(kind,created)=>{

@@ -22,17 +22,34 @@ function exit(){
  returnToLogin=true;clearInterval(timer);cleanup?.();root.replaceChildren();change.close()
  location.replace(session?.user?.role==='parent'?'/?for=parent':'/?for=staff')
 }
-async function request(path,body){
- const options={cache:'no-store',credentials:'same-origin'}
+async function request(path,body,signal){
+ const options={cache:'no-store',credentials:'same-origin',signal}
  if(body)Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json','X-Request-ID':crypto.randomUUID()},body:JSON.stringify(body)})
  const res=await fetch('/api/'+path,options)
- if(!res.headers.get('content-type')?.includes('application/json'))throw Error('The school portal is starting. Try again in a moment.')
+ if(!res.headers.get('content-type')?.includes('application/json'))throw Object.assign(Error('The school portal is starting. Try again in a moment.'),{status:res.status,unexpected:true})
  const r=await res.json()
  if(!res.ok){
   if(res.status===401&&session?.user&&path!=='password')exit()
-  throw Error(r.message||'Please try again later.')
+  throw Object.assign(Error(r.message||'Please try again later.'),{status:res.status})
  }
  return r
+}
+// A sleeping host may serve its own HTML page. Only repeat the opening read.
+async function initialSession(){
+ for(let attempt=0;attempt<3;attempt++){
+  const controller=new AbortController()
+  const deadline=setTimeout(()=>controller.abort(),10000)
+  try{
+   const value=await request('session',undefined,controller.signal)
+   if(!value||!Object.hasOwn(value,'user')||typeof value.pilot!=='boolean')throw Error('Unexpected session response')
+   return value
+  }catch(error){
+   if(error.status&&![502,503,504].includes(error.status)&&!(error.unexpected&&error.status===200))throw error
+   if(attempt===2)throw Error('We couldn’t reach the school portal. Check your connection and try again.')
+  }finally{clearTimeout(deadline)}
+  info.textContent='Still connecting. Trying again…'
+  await new Promise(resolve=>setTimeout(resolve,1200*(attempt+1)))
+ }
 }
 async function push(enable){
  if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw Error('Use a supported browser. On iPhone, add this portal to the Home Screen, then open it there.')
@@ -126,7 +143,7 @@ form.onsubmit=async e=>{
  }catch(e){info.textContent=e.message;submit.disabled=false}
 }
 async function init(){
- session=await request('session')
+ session=await initialSession()
  if(session.user){
   if(invitation)throw Error('A different session is already open here. Sign out on the school portal, then reopen the invitation.')
   return openDashboard()
@@ -146,8 +163,19 @@ async function init(){
  info.textContent='';form.hidden=false
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
-init().catch(e=>{
- info.textContent=e.message
- const retry=document.createElement('a');retry.href='/';retry.textContent='Return to sign in'
- info.after(retry)
-})
+async function start(){
+ info.textContent='Connecting securely…'
+ try{await init()}catch(e){
+  info.textContent=e.message
+  const retry=document.createElement('button')
+  retry.type='button';retry.className='violet';retry.textContent='Try again'
+  retry.onclick=()=>{retry.remove();start()}
+  info.after(retry)
+  if(invitation&&!document.querySelector('#backSignIn')){
+   const back=document.createElement('a')
+   back.id='backSignIn';back.href='/';back.textContent='Return to sign in'
+   retry.after(back)
+  }
+ }
+}
+start()

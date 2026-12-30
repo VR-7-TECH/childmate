@@ -82,11 +82,24 @@ async function freeze(db,tag) {
   for (const t of tables) await db.query('CREATE TRIGGER cm_moved BEFORE INSERT OR UPDATE OR DELETE OR TRUNCATE ON '+t+' FOR EACH STATEMENT EXECUTE FUNCTION public.childmate_transfer_locked()')
   await mark(db,tag,'frozen')
 }
+// Allow a sleeping endpoint time to accept a connection. Never replay SQL,
+// switch databases, or retry a rejected password or certificate.
+async function connectDestination(target) {
+  const transient = new Set(['ECONNRESET','ETIMEDOUT','ECONNREFUSED','EAI_AGAIN','57P03','08006'])
+  for (let attempt=0;;attempt++) {
+    try { return await target.connect() }
+    catch (e) {
+      if (attempt>=2 || (!transient.has(e.code) &&
+          !/^(timeout exceeded when trying to connect|Connection terminated due to connection timeout)$/i.test(e.message))) throw e
+      await new Promise(resolve=>setTimeout(resolve,1000*(attempt+1)))
+    }
+  }
+}
 async function migrate({source,target,schema,tag}) {
   let src,dst,stage='destination check'
   try {
     check(typeof tag==='string' && /^[a-zA-Z0-9_-]{8,128}$/.test(tag))
-    dst=await target.connect()
+    dst=await connectDestination(target)
     await begin(dst)
     await dst.query('SELECT pg_advisory_xact_lock(1098167,1)')
     if (await inspect(dst,tag,'complete')) {

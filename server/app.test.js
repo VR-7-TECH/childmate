@@ -109,6 +109,26 @@ test('school portal lifecycle on a persistent local database', { timeout: 120000
   const firstPass = 'First sample parent 32!';
   let adminId, staffId, firstId, pushKey, childA, childB;
 
+  await t.test('school launcher waits for the database and exposes only readiness', async () => {
+    const denied = await guest.request('/readyz', { origin: 'https://example.org', expected: 403 });
+    assert.equal(denied.headers.get('access-control-allow-origin'), null);
+    const original = f.db.one;
+    try {
+      f.db.one = async () => { throw Error('private detail'); };
+      assert.equal((await guest.request('/healthz')).data, 'Ready');
+      const waiting = await guest.request('/readyz', { origin: PUBLIC, expected: 503 });
+      assert.equal(waiting.data, 'Starting');
+    } finally { f.db.one = original; }
+    const ready = await guest.request('/readyz', { origin: PUBLIC });
+    assert.equal(ready.data, 'Ready');
+    assert.match(ready.headers.get('content-type'), /^text\/plain/);
+    assert.equal(ready.headers.get('cache-control'), 'no-store');
+    assert.equal(ready.headers.get('access-control-allow-origin'), PUBLIC);
+    assert.equal(ready.headers.get('access-control-allow-credentials'), null);
+    assert.equal(ready.headers.get('cross-origin-resource-policy'), 'cross-origin');
+    assert.equal(ready.headers.get('set-cookie'), null);
+  });
+
   await t.test('first administrator setup, one-use code and sign-in', async () => {
     assert.equal((await guest.request('/healthz')).data, 'Ready');
     const initialSession = await guest.get('session');
