@@ -1,254 +1,236 @@
 'use strict';
-const $=s=>document.querySelector(s);
-const $$=s=>Array.from(document.querySelectorAll(s));
-const icon=id=>'<svg class="icon" aria-hidden="true"><use href="#'+id+'"/></svg>';
-let telugu=false;
-const t=(en,te)=>telugu?te:en;
-const say=pair=>t(...pair);
-const programmes=[
-  {name:['Day Care','డే కేర్'],
-   text:['Care beyond the classroom, with time for rest, familiar routines and play. Tell us the hours you need and ask how we can help your child settle in.','ఆట, విశ్రాంతి, చిన్నారికి అలవాటైన దినచర్యకు అనువుగా సంరక్షణ. మీకు ఏ సమయాల్లో డే కేర్ అవసరమో చెప్పండి. మీ చిన్నారి అలవాటు పడేందుకు ఎలా సహాయపడగలమో కలిసి మాట్లాడుకుందాం.'],
-   idea:['Let a favourite teddy join your evening routine. Can your little one show teddy how to get ready for bed?','బొమ్మను కూడా నిద్రకు సిద్ధం చేద్దామా అని మీ చిన్నారిని అడగండి. నిద్రపోయే ముందు ఏం చేస్తారో బొమ్మకు చూపించనివ్వండి.']},
-  {name:['Play Group','ప్లే గ్రూప్'],
-   text:['A first taste of playing alongside other children. Simple games and shared toys give little ones a chance to try new words, take turns and make friends.','తోటి పిల్లలతో కలసి ఆడుకునే తొలి అనుభవం. బొమ్మలు పంచుకుంటూ, తమ వంతు కోసం ఆగుతూ పిల్లలు కొత్త మాటలు నేర్చుకుంటారు. స్నేహితులను సంపాదించుకుంటారు.'],
-   idea:['Roll a soft ball back and forth. Say “my turn” and “your turn”, then let your child lead the game.','మెత్తని బంతిని ఒకరి నుంచి మరొకరికి దొర్లించండి. “నా వంతు”, “నీ వంతు” అంటూ ఆడండి. తర్వాత మీ చిన్నారినే ఆట నడిపించనివ్వండి.']},
-  {name:['Nursery','నర్సరీ'],
-   text:['Children start noticing patterns in colours, sounds and shapes. Drawing and pretend play give them ways to show what they see and find words for it.','పిల్లలు రంగులు, శబ్దాలు, ఆకారాల్లో పోలికలు గమనిస్తారు. బొమ్మలు వేస్తూ, పాత్రలు పోషిస్తూ తాము చూసిన వాటిని తమ మాటల్లో చెబుతారు.'],
-   idea:['Pick a colour and go on a colour hunt together. How many things in your kitchen match that colour?','ఒక రంగును ఎంచుకోండి. మీ వంటగదిలో ఆ రంగులో ఎన్ని వస్తువులు కనిపిస్తాయో ఇద్దరూ కలిసి వెతకండి.']},
-  {name:['LKG','ఎల్‌కేజీ'],full:['Lower Kindergarten','లోయర్ కిండర్‌గార్టెన్'],
-   text:['Stories become a chance to listen for letter sounds. Sorting and counting help children connect early number ideas to things they can see and touch.','కథలు వింటూ పిల్లలు అక్షరాల శబ్దాలను గుర్తించడం నేర్చుకుంటారు. వస్తువులను వేరు చేసి లెక్కిస్తూ సంఖ్యలను అర్థం చేసుకుంటారు.'],
-   idea:['Set the table together. Ask how many plates you need and what happens if one more friend joins you.','ఇద్దరూ కలిసి భోజనానికి పళ్లాలు పెట్టండి. ఎన్ని కావాలి? ఇంకో స్నేహితుడు వస్తే ఎన్ని కావాలి? అని అడగండి.']},
-  {name:['UKG','యూకేజీ'],full:['Upper Kindergarten','అప్పర్ కిండర్‌గార్టెన్'],
-   text:['Getting ready for primary school means more than letters and numbers. Children also practise explaining an idea, following a sequence and trying a task independently.','ప్రాథమిక పాఠశాలకు సిద్ధమవుతూ పిల్లలు అక్షరాలు, అంకెలతో పాటు తమ ఆలోచనలను వివరించడం, పనులను క్రమంగా చేయడం, సొంతంగా ప్రయత్నించడం నేర్చుకుంటారు.'],
-   idea:['Ask your child to tell you how to pack a school bag. Follow the steps they give you, then check together for anything missing.','స్కూల్ బ్యాగ్ ఎలా సర్దాలో మీ చిన్నారిని చెప్పమని అడగండి. చెప్పిన క్రమంలోనే సర్ది ఏమైనా మర్చిపోయారా అని కలిసి చూడండి.']}
-];
-const photos=[
- ['entrance','Welcome to Kuntloor','మా స్కూల్‌కి స్వాగతం','Look for the reading elephant at our entrance on Road No. 6.','రోడ్ నం. 6లో మా స్కూల్ ప్రవేశద్వారం దగ్గర పుస్తకం చదివే ఏనుగు బొమ్మ కనిపిస్తుంది.'],
- ['room','The classroom','తరగతి గది','Child-sized chairs, an alphabet mat and a digital screen.','చిన్న కుర్చీలు, అక్షరాల మ్యాట్, డిజిటల్ స్క్రీన్ ఉన్న తరగతి గది.'],
- ['puppets','Story time','కథల సమయం','Animal puppets sit beside the round activity table.','గుండ్రటి బల్ల పక్కన జంతువుల చేతి బొమ్మలు.'],
- ['blossom','A tree in bloom','పూల చెట్టు','Dozens of folded paper flowers fill the branches.','కాగితంతో చేసిన రంగురంగుల పూలతో నిండిన చెట్టు.'],
- ['activity','Hands-on play','ఆడుతూ నేర్చుకుందాం','Toy fruit, puzzles and counting beads around a small table.','చిన్న బల్లపై పండ్ల బొమ్మలు, పజిల్స్, లెక్కించడానికి పూసలు.'],
- ['counting','Counting corner','లెక్కల ఆట','Can you spot the numbered cones on the yellow table?','పసుపు రంగు బల్లపై అంకెలు ఉన్న కోన్లు కనిపిస్తున్నాయా?'],
- ['week','Days and numbers','రోజులు, అంకెలు','A pair of colourful caterpillars show the days of the week and numbers up to twenty.','రంగుల గొంగళి పురుగుల బొమ్మలపై వారంలో రోజులు, ఇరవై వరకు అంకెలు.'],
- ['hoop','Time to move','ఆటల వేళ','A low basketball hoop for little hands to aim for.','చిన్నారులు ఆడుకోవడానికి తక్కువ ఎత్తులో బాస్కెట్‌బాల్ రింగ్.']
-];
-const faqs=[
- [['Can my child join during the year?','మధ్యలో అడ్మిషన్ తీసుకోవచ్చా?'],['Yes, we welcome enquiries throughout the year. Tell us which class you’re considering and when you’d like to start so we can check availability.','అవును. ఏడాది పొడవునా అడ్మిషన్ల గురించి అడగవచ్చు. ఏ తరగతిలో, ఎప్పటి నుంచి చేరాలనుకుంటున్నారో చెబితే ఖాళీల వివరాలు తెలియజేస్తాం.'],'availability'],
- [['Which programme is right for my child?','మా పిల్లలకు ఏ తరగతి సరిపోతుంది?'],['Choose a programme above to see what children explore at each stage. If you’re between two classes, call us to discuss your child’s age, previous school experience and the current entry requirements.','పైన ఉన్న తరగతుల్లో ఒక్కో దానిపై నొక్కి పిల్లలు ఏమేం నేర్చుకుంటారో చూడండి. మీ చిన్నారి వయసు, గతంలో చదివిన తరగతి, ప్రవేశానికి కావాల్సిన అర్హతల గురించి మాతో మాట్లాడండి.'],'class'],
- [['What are the fees and timings?','ఫీజులు, సమయాలు ఎలా ఉంటాయి?'],['Ask for the current fee details and timings for the programme you need. If you’re considering Day Care or transport, include those in your enquiry so you can plan for the full cost.','మీరు ఎంచుకున్న తరగతి ఫీజు, సమయాల వివరాలు మమ్మల్ని అడగండి. డే కేర్ లేదా రవాణా కూడా అవసరమైతే ఆ ఖర్చుల గురించి తెలుసుకోండి.'],'fees'],
- [['Does school transport cover my area?','మా ప్రాంతానికి స్కూల్ వాహనం వస్తుందా?'],['Transport is available. Please check the current routes, pick-up points and charges with us before enrolling. Your locality is enough for an initial enquiry.','రవాణా సౌకర్యం ఉంది. చేరే ముందు రూట్లు, పిల్లలను ఎక్కించుకునే చోటు, ఛార్జీల గురించి మాతో మాట్లాడండి. మొదట మీ ప్రాంతం పేరు చెబితే చాలు.'],'transport'],
- [['Can we visit before applying?','అడ్మిషన్‌కు ముందు స్కూల్ చూడవచ్చా?'],['Yes. Contact us to agree on a time. Bring your child to see the rooms and ask about a typical day, how children settle in and how we stay in touch with families.','తప్పకుండా. ముందుగా మమ్మల్ని సంప్రదించి సమయం ఖరారు చేసుకోండి. మీ చిన్నారితో కలిసి వచ్చి గదులు చూడండి. రోజు ఎలా గడుస్తుందో, కొత్త పిల్లలు ఎలా అలవాటు పడతారో, తల్లిదండ్రులకు ఎలా సమాచారం ఇస్తామో అడగండి.'],'visit']
-];
-const topics={
- visit:[['Plan a visit','స్కూల్ సందర్శన'],['I’d like to visit the school with my child. Could you suggest a convenient day and time?','మా చిన్నారితో కలిసి స్కూల్‌కి వచ్చి చూడాలనుకుంటున్నాం. ఏ రోజు, ఏ సమయానికి రావచ్చు?']],
- class:[['Choose a programme','తరగతి ఎంపిక'],['Could you help me choose the right class and explain the age requirements?','ఏ తరగతి సరిపోతుందో చెప్పగలరా? ప్రవేశానికి కావాల్సిన వయసు వివరాలు తెలుపగలరా?']],
- availability:[['Admissions & availability','అడ్మిషన్లు, ఖాళీలు'],['Could you tell me about available places, start dates and the documents required for admission?','అడ్మిషన్లకు ఖాళీలు, తరగతులు మొదలయ్యే తేదీ, కావాల్సిన పత్రాల వివరాలు చెబుతారా?']],
- fees:[['Fees & timings','ఫీజులు, సమయాలు'],['Could you share the current fees and timings, including any additional charges?','ప్రస్తుత ఫీజులు, అదనపు ఛార్జీలు, సమయాల వివరాలు చెబుతారా?']],
- transport:[['Transport','రవాణా'],['Could you share the school transport routes, pick-up points and charges?','స్కూల్ రవాణా రూట్లు, పిల్లలను ఎక్కించుకునే చోటు, ఛార్జీల వివరాలు చెబుతారా?']],
- other:[['Another question','మరో ప్రశ్న'],['I have a question for your team.','నాకు ఒక సందేహం ఉంది.']]
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+const icon=name=>'<svg class="ic '+name+'" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
+const t=(en,local)=>telugu?local:en, say=pair=>t(...pair);
+const heading=str=>'<h2 id="dialogTitle">'+str+'</h2>';
+const action=(key,label,glyph='arrow-right',kind='primary')=>'<button type="button" class="btn '+kind+'" data-do="'+key+'">'+label+icon(glyph)+'</button>';
+const more=(key,label,glyph)=>'<button type="button" class="rowitem" data-do="'+key+'">'+icon(glyph)+label+icon('chevron-right')+'</button>';
+const linkTo=(href,text,ico='arrow-up-right',download=false,style='outline')=>'<a class="btn '+style+'" href="'+href+'" '+(download?'download':'target="_blank" rel="noopener noreferrer"')+'>'+icon(ico)+text+'</a>';
+const indiaDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date());
+const friendly=iso=>new Date(iso+'T12:00:00Z').toLocaleDateString(t('en-IN','te-IN'),{weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+const dial=$('#modal'), panel=$('#panel'),nav=$('#nav'), burger=$('#burger');
+const heroShots=[['hero','A girl smiles as she builds a tower of wooden blocks.','చెక్క బొమ్మలతో గోపురం కడుతూ నవ్వుతున్న చిన్నారి.'],...[1,4,0].map(i=>[photos[i][0],photos[i][3],photos[i][4]])];
+let telugu=false, course=2, heroIndex=0, galleryIndex=0, mode='', lastFocus;
+const resetNavigation=()=>{
+ nav.classList.remove('open');burger.setAttribute('aria-expanded','false');burger.innerHTML=icon('menu');
 };
-const modal=$('#modal'),content=$('#modal-content'),menu=$('#nav'),menuBtn=$('#menuButton');
-const navLinks=$$('#nav a');
-let current=-2, expanded=false, slideTimer, slideshow=false, slide=-1;
-function pauseTour(){
- clearTimeout(slideTimer);
- slideshow=false;
- const v=content.querySelector("video");
- if(v) v.pause();
-}
-function show(html,viewer=false){
- pauseTour();
- modal.classList.toggle('viewer',viewer);
- content.innerHTML=html;
- if(!modal.open) modal.showModal();
- modal.scrollTop=0;
- $('#close-modal').focus({preventScroll:true});
-}
-modal.addEventListener('close',()=>{ pauseTour(); content.replaceChildren(); });
-$('#close-modal').onclick=()=>modal.close();
-modal.addEventListener('click',e=>{
- if(e.target!==modal)return;
- const r=modal.getBoundingClientRect();
- if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();
-});
-function setMenu(open){
- menu.classList.toggle('open',open);
- menuBtn.setAttribute('aria-expanded',String(open));
- menuBtn.innerHTML=icon(open?'close':'menu');
- menuBtn.setAttribute('aria-label',open?t('Close menu','మెనూ మూసివేయండి'):t('Open menu','మెనూ తెరవండి'));
-}
-menuBtn.onclick=()=>setMenu(!menu.classList.contains('open'));
-document.addEventListener('click',e=>{
- if(!e.composedPath().includes(menuBtn)&&menu.classList.contains('open'))setMenu(false);
- const el=e.target.closest('button');
- if(!el)return;
- const d=el.dataset;
- if('call' in d)phoneDialog();
- if('enquire' in d)enquire(d.enquire,d.course??'');
- if('programme' in d)programmeInfo(Number(d.programme));
- if('photo' in d)tour(Number(d.photo));
- if('tour' in d)tour(-1,true);
+burger.onclick=()=>{
+ if(nav.classList.contains('open'))return resetNavigation();
+ nav.classList.add('open');burger.setAttribute('aria-expanded','true');burger.innerHTML=icon('x');nav.querySelector('a').focus({preventScroll:true});
+};
+document.addEventListener('click',event=>{
+ if(nav.classList.contains('open')&&!event.composedPath().includes(burger)){
+  if(nav.classList.contains('open')&&nav.contains(event.target)&&event.target.closest('button'))burger.focus();
+  resetNavigation();
+ }
 });
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&menu.classList.contains('open')){setMenu(false);menuBtn.focus()}
- if(!modal.open||!modal.classList.contains('viewer'))return;
- if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1)}
+ if(e.key==='Escape'&&nav.classList.contains('open')){resetNavigation();burger.focus()}
+ if(dial.open&&mode==='gallery'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();photoStep(e.key==='ArrowRight'?1:-1)}
 });
-function setActive(){
- const y=window.scrollY;
- $('.topbar').classList.toggle('scrolled',y>10);
- let index=0;
- navLinks.forEach((a,i)=>{ if($(a.hash).getBoundingClientRect().top<=Math.min(220,innerHeight*.32))index=i });
- if(Math.ceil(y+innerHeight)>=document.documentElement.scrollHeight-3)index=navLinks.length-1;
- if(current!==index){
-  navLinks.forEach((a,i)=>i===index?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
-  current=index;
- }
+document.addEventListener('focusin',e=>{if(nav.classList.contains('open')&&!$('.bar').contains(e.target))resetNavigation()});
+matchMedia('(min-width:976px)').addEventListener('change',resetNavigation);
+function releaseMedia(){
+ const video=panel.querySelector('video');
+ if(!video)return;
+ video.pause();
+ video.removeAttribute('src');
+ video.replaceChildren();
+ video.load();
 }
-window.addEventListener('scroll',setActive,{passive:true});
-window.addEventListener('resize',()=>{if(innerWidth>1050)setMenu(false);setActive()});
+function display(markup,k,wide=false){
+ if(!dial.open)lastFocus=document.activeElement;
+ releaseMedia();mode=k;panel.innerHTML=markup;dial.classList.toggle('wide',wide);
+ if(!dial.open)dial.showModal();
+ dial.scrollTop=0;$('.close').focus({preventScroll:true});
+}
+function close(){dial.close()}
+$('.close').onclick=close;
+dial.addEventListener('click',e=>{if(e.target===dial)close()});
+dial.addEventListener('close',()=>{if(dial.open)return;releaseMedia();panel.replaceChildren();mode='';if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true})});
+function updateHero(delta=0){
+ heroIndex=(heroIndex+delta+heroShots.length)%heroShots.length;
+ const item=heroShots[heroIndex],img=$('#hero-photo');
+ img.srcset=heroIndex?'':'assets/hero-sm.webp 800w,assets/hero.webp 1448w';
+ img.src='assets/'+item[0]+'.webp';img.alt=t(item[1],item[2]);
+ if(delta)$('#hero-caption').textContent=img.alt;
+}
+all('[data-hero]').forEach(el=>el.onclick=()=>updateHero(Number(el.dataset.hero)));
+function swipe(box,move){
+ let x,y;
+ box.addEventListener('touchstart',e=>{if(e.touches.length!==1){x=null;return}x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
+ box.addEventListener('touchend',e=>{if(x==null)return;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>55&&Math.abs(dy)<Math.abs(dx)/2)move(dx<0?1:-1);x=null},{passive:true});
+}
+swipe($('.imagebox'),updateHero);
+function renderCourse(){
+ const p=programmes[course],photo=photos[[4,7,3,5,1][course]];
+ all('#programmes button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===course)));
+ $('#details').innerHTML='<h3>'+say(p.full||p.name)+'</h3><p>'+say(p.text)+'</p><aside><b>'+t('Try this at home','ఇంట్లో ఇలా ప్రయత్నించండి')+'</b>'+say(p.idea)+'</aside>'+action('ask:availability:'+course,t('Ask about ','వివరాలు • ')+say(p.name));
+ $('#progimg').src='assets/'+photo[0]+'.webp';$('#progimg').alt=t(photo[3],photo[4]);
+}
 function render(){
- document.documentElement.lang=t('en-IN','te');
- document.title=t('Childmate Play School | Kuntloor, Hayathnagar, Hyderabad','చైల్డ్ మేట్ ప్లే స్కూల్ | కుంట్లూరు, హయత్‌నగర్, హైదరాబాద్');
- for(const elem of $$('[data-te]')){
-  if(!elem.hasAttribute('data-en'))elem.dataset.en=elem.textContent;
-  elem.textContent=t(elem.dataset.en,elem.dataset.te);
- }
- for(const elem of $$('[data-alt]')){
-  if(!elem.dataset.original)elem.dataset.original=elem.alt;
-  elem.alt=t(elem.dataset.original,elem.dataset.alt);
- }
- $('#language').lang=t('te','en');
- $('#language span').textContent=t('తెలుగు','English');
- $('#language').setAttribute('aria-label',t('తెలుగులో చదవండి','Read in English'));
- $('#close-modal').setAttribute('aria-label',t('Close','మూసివేయండి'));
- $('.header-call').setAttribute('aria-label',t('Call Us','కాల్ చేయండి'));
- menu.setAttribute('aria-label',t('Main','ప్రధాన మెనూ'));
- setMenu(false);
- $('#programme-list').innerHTML=programmes.map((p,i)=>'<button type="button" class="pcard p'+i+'" data-programme="'+i+'" aria-haspopup="dialog"><span class="toy" aria-hidden="true"></span><span class="card-title">'+say(p.name)+'</span><span aria-hidden="true" class="plus">'+icon('plus')+'</span></button>').join('');
- const openQuestions=$$('#questions details').map(d=>d.open);
- $('#questions').innerHTML=faqs.map(([q,a,topic],i)=>'<details '+(openQuestions[i]?'open':'')+'><summary>'+say(q)+icon('plus')+'</summary><p>'+say(a)+'</p><button class="text-link" data-enquire="'+topic+'">'+(topic==='visit'?t('Plan a visit','స్కూల్‌కి రండి'):t('Ask about this','దీని గురించి అడగండి'))+'</button></details>').join('');
- gallery();
- setActive();
-}
-function gallery(){
- $('#photos').innerHTML=[1,4,5,6,0,2,3,7].map((idx,i)=>{
-  const [name,en,te,desc,teDesc]=photos[idx];
-  return '<button type="button" data-photo="'+idx+'" aria-label="'+t(en,te)+'" '+(i>=5&&!expanded?'hidden':'')+'><img loading="lazy" src="assets/'+name+'.webp" alt="'+t(desc,teDesc)+'"><span class="expand">'+icon('expand')+'</span></button>';
+ document.documentElement.lang=t('en-IN','te-IN');
+ all('[data-te]').forEach(el=>{if(!el.dataset.en)el.dataset.en=el.innerHTML;if(telugu)el.textContent=el.dataset.te;else el.innerHTML=el.dataset.en});
+ $('#lang span').textContent=t('తెలుగు','English');$('#lang span').lang=t('te','en');
+ $('#lang').setAttribute('aria-label',t('తెలుగులో చదవండి','Read in English'));
+ [['.close','Close','మూసివేయి'],['#burger','Menu','మెనూ'],['.floating','Ask Childmate on WhatsApp','వాట్సాప్‌లో అడగండి'],['[data-hero="-1"]','Previous photo','ముందు ఫొటో'],['[data-hero="1"]','Next photo','తర్వాతి ఫొటో'],['[data-do="qr"]','Instagram QR code','ఇన్‌స్టాగ్రామ్ క్యూఆర్ కోడ్'],['#nav','Main','ప్రధాన మెనూ'],['#programmes','Programmes','తరగతులు']].forEach(([q,en,te])=>$(q).setAttribute('aria-label',t(en,te)));
+ $('#programmes').innerHTML=programmes.map((p,i)=>'<button data-do="programme:'+i+'" aria-controls="details">'+say(p.name)+'</button>').join('');renderCourse();
+ $('#gallery').innerHTML=[1,3,5,6,4].map(i=>{
+ const [file,en,te,d,td]=photos[i];
+ return '<button data-do="gallery:'+i+'"><img class="cover" loading="lazy" src="assets/'+file+'.webp" alt="'+t(d,td)+'"><span>'+t(en,te)+icon('expand')+'</span></button>'
  }).join('');
- $('#more-photos span').textContent=expanded?t('Show fewer photos','కొన్ని ఫొటోలే చూడండి'):t('View all photos','అన్ని ఫొటోలు');
- $('#more-photos').setAttribute('aria-expanded',String(expanded));
+ const opened=all('#faqs details').map(el=>el.open);
+ $('#faqs').innerHTML=faqs.map(([q,a,key],i)=>'<details '+(opened[i]?'open':'')+'><summary>'+say(q)+icon('plus')+'</summary><p>'+say(a)+'</p>'+action('ask:'+key,say(topics[key][0]),'arrow-right','txt')+'</details>').join('');
+ updateHero();
 }
-$('#more-photos').onclick=()=>{
- const oldTop=$('#more-photos').getBoundingClientRect().top;
- expanded=!expanded;gallery();
- const top=$('#more-photos').getBoundingClientRect().top;
- if(!expanded||top>innerHeight-28)window.scrollBy({top:top-oldTop,behavior:'instant'});
-};
-function programmeInfo(i){
- const p=programmes[i];
- show('<div class="course-top p'+i+'"><span class="toy"></span><h2 id="modal-heading">'+say(p.name)+'</h2></div>'+
- '<div class="panel">'+(p.full?'<p><strong>'+say(p.full)+'</strong></p>':'')+'<p>'+say(p.text)+'</p><div class="playidea"><h3>'+t('A play idea for home','ఇంట్లో ఆడుకునే ఆట')+'</h3><p>'+say(p.idea)+'</p></div><button type="button" data-enquire="availability" data-course="'+i+'" class="btn primary">'+icon('chat')+t('Ask about '+p.name[0],p.name[1]+' గురించి అడగండి')+'</button></div>');
-}
-function phoneDialog(){
- show('<div class="panel"><h2 id="modal-heading">'+t('Call Childmate','మాకు కాల్ చేయండి')+'</h2><p>'+t('Choose either number to speak with our Kuntloor team.','కుంట్లూరు స్కూల్‌తో మాట్లాడేందుకు ఏ నంబర్‌కైనా కాల్ చేయండి.')+'</p><div class="phone-list"><a href="tel:+919666222590" class="btn primary">'+icon('phone')+'+91 9666 222 590</a><a href="tel:+918885171426" class="btn outline">'+icon('phone')+'+91 8885 171 426</a></div><button type="button" data-enquire="other" class="text-link">'+t('Prefer to write to us?','సందేశం పంపాలనుకుంటున్నారా?')+'</button></div>');
-}
-function enquire(topic,course){
- show('<div class="panel enquiry"><h2 id="modal-heading">'+t('Enquire at Childmate','వివరాలు అడగండి')+'</h2>'+
-  '<label for="intent">'+t('How can we help?','ఏ వివరాలు కావాలి?')+'</label><select id="intent">'+Object.entries(topics).map(([key,v])=>'<option value="'+key+'">'+say(v[0])+'</option>').join('')+'</select>'+
-  '<div class="choose-line"><div><label for="class">'+t('Programme','తరగతి')+'</label><select id="class"><option value="">'+t('Not sure yet','ఇంకా నిర్ణయించలేదు')+'</option>'+programmes.map((p,i)=>'<option value="'+i+'">'+say(p.name)+'</option>').join('')+'</select>'+
-  '</div><div id="date-wrap"><label for="visit-date">'+t('Preferred date (optional)','తేదీ (ఐచ్ఛికం)')+'</label><input type="date" id="visit-date"></div></div><div id="draft" aria-live="polite"></div><p class="note">'+t('Review and send the message in your app. Please wait for the school to confirm visits.','మీ యాప్‌లో సందేశం సరిచూసి పంపండి. స్కూల్ నుంచి సమయం ఖరారయ్యాక సందర్శించండి.')+'</p>'+
-  '<div class="send-options"><a id="wa" class="btn primary" target="_blank" rel="noopener noreferrer">'+icon('chat')+t('WhatsApp','వాట్సాప్')+'</a><a class="btn outline" id="mail-link">'+icon('mail')+t('Email','ఈమెయిల్')+'</a></div><button type="button" data-call class="text-link">'+t('Call the school','స్కూల్‌కి కాల్ చేయండి')+'</button></div>');
- const date=$('#visit-date');
- const inIndia=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'});
- date.min=inIndia.format(new Date());
- $('#intent').value=topic;
- $('#class').value=String(course);
- const update=()=>{
-  const k=$('#intent').value, p=programmes[$('#class').value];
-  $('#date-wrap').hidden=k!=='visit';
-  const valid=k==='visit'&&date.value&&date.validity.valid;
-  const day=valid?new Intl.DateTimeFormat(t('en-IN','te-IN'),{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(date.valueAsDate):'';
-  const request=valid?t('Could we visit the school with our child on '+day+'? Please let us know if that day is available and what time would work.',day+'న మా చిన్నారితో కలిసి స్కూల్‌కి రావచ్చా? మీకు అనుకూలమైన సమయం చెప్పగలరా?'):say(topics[k][1]);
-  const message=t('Hello Childmate Kuntloor! ','నమస్తే చైల్డ్ మేట్ కుంట్లూరు! ')+(p?t('I’m interested in '+say(p.name)+'. ',say(p.name)+' గురించి తెలుసుకోవాలనుకుంటున్నాం. '):'')+request;
-  $('.enquiry .note').textContent=k==='visit'?t('Review and send the message in your app. Please wait for the school to confirm your visit.','మీ యాప్‌లో సందేశం సరిచూసి పంపండి. స్కూల్ నుంచి సమయం ఖరారయ్యాక సందర్శించండి.'):t('You can add a question or edit this message in your app before sending.','పంపే ముందు మీ యాప్‌లో ఈ సందేశాన్ని మార్చుకోవచ్చు లేదా మీ ప్రశ్నను జోడించవచ్చు.');
-  $('#modal-heading').textContent=k==='visit'?t('Plan a visit','స్కూల్ సందర్శన'):t('Enquire at Childmate','వివరాలు అడగండి');
-  $('#draft').textContent=message;
-  $('#wa').href='https://wa.me/919666222590?text='+encodeURIComponent(message);
-  $('#mail-link').href='mailto:Childmatehyd@gmail.com?subject='+encodeURIComponent('Childmate Kuntloor | '+say(topics[k][0])+(p?' | '+say(p.name):''))+'&body='+encodeURIComponent(message);
- };
- $('#intent').onchange=$('#class').onchange=date.oninput=update;
- date.onchange=()=>{if(!date.validity.valid)date.reportValidity();update()};
- for(const a of document.querySelectorAll('.send-options a'))a.onclick=e=>{
-  if($('#intent').value==='visit'&&!date.validity.valid){e.preventDefault();date.reportValidity()}
- };
- update();
-}
-$('#privacy').onclick=()=>show('<div class="panel"><h2 id="modal-heading">'+t('Your privacy','మీ గోప్యత')+'</h2><p>'+t('Your programme and enquiry choices stay on this page until you open a contact app. The website does not save an admissions record or use advertising trackers.','మీరు సంప్రదించడానికి యాప్ తెరిచే వరకు మీరు ఎంచుకున్న వివరాలు ఈ పేజీలోనే ఉంటాయి. ఈ సైట్ అడ్మిషన్ వివరాలు భద్రపరచదు. ప్రకటనల ట్రాకర్లను ఉపయోగించదు.')+'</p><p>'+t('Opening WhatsApp or email passes your draft to that service. You decide whether to send it. Google Maps and Instagram open separately and have their own privacy policies.','వాట్సాప్ లేదా ఈమెయిల్ తెరిస్తే మీ సందేశం ఆ యాప్‌కి వెళ్తుంది. పంపాలో లేదో మీరే నిర్ణయించుకోవచ్చు. గూగుల్ మ్యాప్స్, ఇన్‌స్టాగ్రామ్‌లకు వేర్వేరు గోప్యతా విధానాలు ఉంటాయి.')+'</p><p>'+t('Please leave identity documents and personal details about your child out of your first message.','మొదటి సందేశంలో గుర్తింపు పత్రాలు, పిల్లల వ్యక్తిగత వివరాలు పంపవద్దు.')+'</p><a class="text-link" href="mailto:Childmatehyd@gmail.com">Childmatehyd@gmail.com</a></div>');
-function tour(start,play=false){
- show('<div class="stage" id="stage"></div><div class="progress"><div></div></div><div class="tour-bottom"><div class="tour-caption"><h2 id="modal-heading"></h2><p id="caption"></p></div><div class="controls"><button type="button" id="prevSlide" aria-label="'+t('Previous','మునుపటిది')+'">'+icon('prev')+'</button><span id="slideCount"></span><button type="button" id="nextSlide" aria-label="'+t('Next','తరువాత')+'">'+icon('next')+'</button><button type="button" id="autoplay"></button></div></div>',true);
- $('#prevSlide').onclick=()=>turn(-1);
- $('#nextSlide').onclick=()=>turn(1);
- $('#autoplay').onclick=()=>{
-  if(slideshow){pauseTour();updatePlay()}
-  else if(slide===photos.length-1){slide=-1;slideshow=true;drawSlide()}
-  else{slideshow=true;animateSlide();updatePlay()}
- };
- let sx,sy;
- $('#stage').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
- $('#stage').addEventListener('touchend',e=>{
-  const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
-  if(Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy))turn(dx<0?1:-1)
- },{passive:true});
- slide=start;slideshow=play;drawSlide();
-}
-function turn(delta){
- pauseTour();slide+=delta;
- if(slide>=photos.length)slide=-1;
- if(slide < -1)slide=photos.length-1;
- drawSlide();
-}
-function updatePlay(){
- const el=$('#autoplay');
- if(!el)return;
- el.innerHTML=icon(slideshow?'pause':'play');
- el.setAttribute('aria-label',slideshow?t('Pause tour','టూర్ ఆపండి'):t('Play tour','టూర్ చూడండి'));
-}
-function animateSlide(){
- clearTimeout(slideTimer);
- const video=$('#stage video');
- if(video)video.play().catch(()=>{});
- slideTimer=setTimeout(()=>{
-  if(!modal.open||!slideshow)return;
-  if(slide===photos.length-1){pauseTour();updatePlay();return}
-  slide++;drawSlide();
- },slide===-1?5100:4400);
-}
-function drawSlide(){
- const isFilm=slide===-1;
- const [file,en,te,enDesc,teDesc]=isFilm?['welcome','Childmate Play School','చైల్డ్ మేట్ ప్లే స్కూల్','The school flags at Kuntloor, Hayathnagar.','కుంట్లూరు, హయత్‌నగర్‌లో మా స్కూల్ జెండాలు.']:photos[slide];
- const media=document.createElement(isFilm?'video':'img');
- if(isFilm){
-  media.muted=true;media.playsInline=true;media.preload='auto';media.setAttribute('aria-label',t(enDesc,teDesc));
-  media.poster='assets/flags.webp';media.src='assets/welcome.mp4';
-  media.onloadedmetadata=()=>{if(media.paused)media.currentTime=.1};
- }else{
-  media.alt=t(enDesc,teDesc);media.src='assets/'+file+'.webp';
- }
- $('#stage').replaceChildren(media);
- $('#modal-heading').textContent=t(en,te);
- $('#caption').textContent=t(enDesc,teDesc);
- $('#slideCount').textContent=(slide+2)+' / '+(photos.length+1);
- $('.progress div').style.width=(100*(slide+2)/(photos.length+1))+'%';
- updatePlay();
- if(slideshow)animateSlide();
-}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&slideshow){pauseTour();updatePlay()}});
-$('#language').onclick=()=>{
- const anchor=$(navLinks[Math.max(0,current)].hash);
- const y=anchor.getBoundingClientRect().top;
- telugu=!telugu;render();
- window.scrollBy({top:anchor.getBoundingClientRect().top-y,behavior:'instant'});
-};
+$('#lang').onclick=()=>{telugu=!telugu;render()};
 $('#year').textContent=new Date().getFullYear();
+function gallery(i){
+ galleryIndex=i;
+ display(heading(t('Campus gallery','మా స్కూల్ ఫొటోలు'))+'<img class="slide-view" alt=""><div class="row showctrl"><div aria-live="polite" id="caption"></div><div class="arrows"><button class="circle" id="previous" aria-label="'+t('Previous photo','ముందు ఫొటో')+'">'+icon('arrow-left')+'</button><span id="count"></span><button class="circle" id="next" aria-label="'+t('Next photo','తర్వాతి ఫొటో')+'">'+icon('arrow-right')+'</button></div></div>','gallery',true);
+ $('#previous').onclick=()=>photoStep(-1);$('#next').onclick=()=>photoStep(1);
+ swipe($('.slide-view'),photoStep);photoStep(0);
+}
+function photoStep(step){
+ galleryIndex=(galleryIndex+photos.length+step)%photos.length;
+ const [file,en,te,d,td]=photos[galleryIndex];
+ $('.slide-view').src='assets/'+file+'.webp';$('.slide-view').alt=t(d,td);
+ $('#caption').innerHTML='<h3>'+t(en,te)+'</h3><p>'+t(d,td)+'</p>';
+ $('#count').textContent=(galleryIndex+1)+' / '+photos.length;
+}
+function film(){
+ display(heading(t('Childmate school film','చైల్డ్ మేట్ స్కూల్ వీడియో'))+
+ '<video playsinline controls preload="metadata" poster="media/poster.webp" aria-label="'+t('Childmate Play School, Telugu school film with English captions','చైల్డ్ మేట్ ప్లే స్కూల్ వీడియో, ఆంగ్ల సబ్‌టైటిల్స్')+'" src="media/school.mp4"><track src="media/english.vtt" kind="captions" label="English" srclang="en" default><track src="media/descriptions.vtt" kind="descriptions" label="Visual descriptions" srclang="en"></video>'+
+ '<p class="note">'+t('2025–26 school film • Telugu with English captions. The film mentions Class 2. Please check with Kuntloor for this year’s classes and places.','2025–26 వీడియో • తెలుగు ఆడియో, ఆంగ్ల సబ్‌టైటిల్స్. వీడియోలో రెండో తరగతి ప్రస్తావన ఉంది. ప్రస్తుత తరగతులు, ఖాళీల గురించి కుంట్లూరు స్కూల్‌ను అడగండి.')+'</p>'+
+ '<details class="trscript"><summary>'+t('English transcript & scene descriptions','ఆంగ్లంలో వీడియో వివరాలు')+icon('plus')+'</summary><div lang="en">'+transcript+'</div></details><div class="row">'+action('tour',t('Schedule a Tour','సందర్శన కోసం'),'calendar-days')+linkTo('media/school.mp4',t('Open video','వీడియో తెరవండి'),'play')+'</div>','film',true);
+ $('video').play().catch(()=>{});
+}
+const resourcesLink=()=>'<button class="txt back" data-do="portal">'+icon('arrow-left')+t('All parent resources','అన్ని వివరాలు')+'</button>';
+function portal(){
+ display(heading(t('Parent Portal','తల్లిదండ్రుల కోసం'))+'<p>'+t('Plan the week or reach the right person at school. For individual updates, please speak to the school office.','వారపు వివరాలు ఇక్కడ చూడండి. మీ చిన్నారికి సంబంధించిన ప్రత్యేక సమాచారం కోసం స్కూల్ ఆఫీస్‌ను సంప్రదించండి.')+'</p>'+resources.map(([key,g,en,te])=>more(key,t(en,te),g)).join('')+more('help',t('Ask on WhatsApp','వాట్సాప్‌లో అడగండి'),'chat'),'portal');
+}
+function mealPlan(){
+ display(heading(t('Weekly meal plan','వారపు ఆహార పట్టిక'))+'<div class="choices" id="week" role="group" aria-label="'+t('Day','వారం')+'">'+meals.map(([name],i)=>'<button data-day="'+i+'">'+say(name)+'</button>').join('')+'</div><div id="menu-day" aria-live="polite"></div><p class="note">'+t('The school chart also lists one boiled egg and milk daily. Check with the school about packing food and any allergies or substitutions.','ఆహార పట్టికలో ప్రతిరోజూ ఒక ఉడికించిన గుడ్డు, పాలు కూడా ఉన్నాయి. ఏవి పంపాలి, అలర్జీలు, ప్రత్యామ్నాయాల గురించి స్కూల్‌ను సంప్రదించండి.')+'</p><div class="row">'+action('chart',t('Full chart','పూర్తి పట్టిక'),'image')+action('ask:food',t('Ask about meals','భోజనం వివరాలు'),'chat','outline')+'</div>'+resourcesLink(),'menu');
+ const showDay=i=>{
+  all('[data-day]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.day)===i)));
+  $('#menu-day').innerHTML='<h3>'+say(meals[i][0])+'</h3><div class="food">'+[[t('Breakfast','అల్పాహారం'),1],[t('Snack','చిరుతిండి'),2],[t('Lunch','మధ్యాహ్న భోజనం'),3]].map(([label,n])=>'<div><b>'+label+'</b>'+say(meals[i][n])+'</div>').join('')+'</div>';
+ };
+ all('[data-day]').forEach(b=>b.onclick=()=>showDay(+b.dataset.day));
+ const day=new Date(indiaDay()+'T12:00:00Z').getUTCDay();showDay(day?day-1:0);
+}
+function poster(key){
+ const [title,file,desc]={
+ qr:[t('Childmate on Instagram','ఇన్‌స్టాగ్రామ్‌లో చైల్డ్ మేట్'),'instagram','Instagram QR code for @childmate_playschool'],
+ chart:[t('School diet chart','పాఠశాల ఆహార పట్టిక'),'meal-plan','Breakfast, snacks and lunch for Monday to Saturday. The full text is in Weekly meal plan.'],
+ flyer:[t('Admissions at Kuntloor','కుంట్లూరులో అడ్మిషన్లు'),'admissions','Admissions year-round for Day Care, Play Group, Nursery, LKG and UKG. Air-conditioned digital classrooms, CCTV and transport.'],
+ opening:[t('The Kuntloor opening','కుంట్లూరు ప్రారంభోత్సవం'),'brand','Invitation to the Childmate Play School opening on 7 June 2025 at 4 pm in Kuntloor with chief guest Sri Etala Rajender.'],
+ }[key];
+ const path='assets/'+file+'.webp';
+ display(heading(title)+'<img class="poster" alt="'+desc+'" src="'+path+'"><div class="row">'+(key==='qr'?linkTo($('.top .insta').href,'@childmate_playschool','insta',false,'socials'):key==='chart'?action('menu',t('Read by day','రోజువారీ పట్టిక'),'calendar-days'):key==='flyer'?action('ask:availability',t('Ask about places','ఖాళీల గురించి అడగండి'),'chat'):'')+linkTo(path,t('Full size','పూర్తి చిత్రం'),'expand')+linkTo(path,t('Save','డౌన్‌లోడ్'),'download',true)+'</div>','poster',key==='chart'||key==='flyer');
+}
+
+
+function calendar(){
+ let chosen=indiaDay(), cursor=new Date(chosen+'T12:00:00Z');cursor.setUTCDate(1);
+ display(heading(t('School calendar','స్కూల్ క్యాలెండర్'))+
+ '<p>'+t('Pick a day to request a family tour. Dates are shown in India time. The school confirms availability.','స్కూల్ సందర్శన కోసం రోజు ఎంచుకోండి. భారత కాలమానం ప్రకారం తేదీలు. స్కూల్ నుంచి నిర్ధారణ కోసం వేచి ఉండండి.')+
+ '</p><div class="row barcal"><button id="earlier" aria-label="'+t('Previous month','గత నెల')+'" class="circle">'+icon('chevron-left')+'</button><h3 id="month" aria-live="polite"></h3><button id="later" aria-label="'+t('Next month','తదుపరి నెల')+'" class="circle">'+icon('chevron-right')+'</button></div><div class="cal"></div><p id="chosen" class="note" aria-live="polite"></p><div class="row"><button class="btn primary" id="request-date">'+t('Request this date','ఈ తేదీని అభ్యర్థించండి')+icon('arrow-right')+'</button>'+action('ask:calendar',t('Ask for term dates','సెలవుల వివరాలు'),'calendar-days','outline')+'</div>'+resourcesLink(),'calendar');
+ const draw=()=>{
+  $('#month').textContent=cursor.toLocaleDateString(t('en-IN','te-IN'),{year:'numeric',month:'long',timeZone:'UTC'});
+  const year=cursor.getUTCFullYear(),m=cursor.getUTCMonth(),today=indiaDay();
+  const count=new Date(Date.UTC(year,m+1,0)).getUTCDate();
+  let cells=t(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],['ఆది','సోమ','మం','బుధ','గురు','శుక్ర','శని']).map(s=>'<span>'+s+'</span>').join('')+'<i></i>'.repeat(cursor.getUTCDay());
+  for(let d=1;d<=count;d++){
+   const iso=new Date(Date.UTC(year,m,d)).toISOString().slice(0,10);
+   cells+='<button data-date="'+iso+'" aria-label="'+friendly(iso)+'" aria-pressed="'+(iso===chosen)+'" '+(iso===today?'aria-current="date"':'')+(iso<today?' disabled':'')+'>'+d+'</button>';
+  }
+  $('.cal').innerHTML=cells;
+  $('#earlier').disabled=cursor.toISOString().slice(0,7)<=today.slice(0,7);
+  $('#later').disabled=year>=Number(today.slice(0,4))+2&&m===11;
+  const sync=()=>{
+   $('#chosen').textContent=chosen?friendly(chosen):t('Select a date above.','ఒక తేదీ ఎంచుకోండి.');
+   $('#request-date').disabled=!chosen;
+  };
+  all('[data-date]').forEach(el=>el.onclick=()=>{
+   chosen=el.dataset.date;all('[data-date]').forEach(x=>x.setAttribute('aria-pressed',String(x===el)));sync();
+  });sync();
+ };
+ function change(n){cursor.setUTCMonth(cursor.getUTCMonth()+n);chosen='';draw()}
+ $('#later').onclick=()=>change(1);$('#earlier').onclick=()=>change(-1);
+ $('#request-date').onclick=()=>enquiry('visit',null,chosen);draw();
+}
+function enquiry(topic='availability',interest=null,preferred=''){
+ const visit=topic==='visit';
+ display(heading(t('Enquire at Childmate','వివరాలు తెలుసుకోండి'))+
+ '<label for="intent">'+t('How can we help?','మీకు ఏ వివరాలు కావాలి?')+'</label><select id="intent">'+Object.keys(topics).map(k=>'<option value="'+k+'">'+say(topics[k][0])+'</option>').join('')+'</select>'+
+ '<div class="two"><div><label for="coursepick">'+t('Programme','తరగతి')+'</label><select id="coursepick"><option value="">'+t('Not sure yet','ఇంకా నిర్ణయించలేదు')+'</option>'+programmes.map((p,i)=>'<option value="'+i+'">'+say(p.name)+'</option>').join('')+'</select></div>'+
+ '<div id="datewrap"><label for="visitdate">'+t('Preferred date (optional)','తేదీ (ఐచ్ఛికం)')+'</label><input type="date" id="visitdate" min="'+indiaDay()+'"></div></div>'+
+ '<div id="timewrap"><label for="timepick">'+t('Preferred time','మీకు అనుకూలమైన సమయం')+'</label><select id="timepick">'+[[t('Flexible','ఏ సమయమైనా')],[t('Morning','ఉదయం')],[t('Afternoon','మధ్యాహ్నం')]].map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')+'</select></div>'+
+ '<div class="box" id="draft" aria-live="polite"></div><div class="row"><a class="btn whatsapp" id="sendwa" target="_blank" rel="noopener noreferrer">'+icon('chat')+t('Open WhatsApp','వాట్సాప్ తెరవండి')+'</a><a class="btn outline" id="email">'+icon('mail')+t('Email','ఇమెయిల్')+'</a><button class="circle" id="copy" aria-label="'+t('Copy message','సందేశాన్ని కాపీ చేయండి')+'">'+icon('copy')+'</button></div><p class="note" id="status" role="status"></p><p class="note">'+t('Prefer to call?','కాల్ చేయండి')+' <a href="tel:+919666222590"><b>+91 9666 222 590</b></a></p>','ask');
+ const intent=$('#intent'),date=$('#visitdate'),coursepick=$('#coursepick'),time=$('#timepick'),wa=$('#sendwa'),email=$('#email');
+ intent.value=topics[topic]?topic:'availability';coursepick.value=interest??'';if(visit)date.value=preferred;
+ function refresh(){
+  const key=intent.value,visiting=key==='visit',p=programmes[coursepick.value];
+  $('#dialogTitle').textContent=visiting?t('Schedule a Tour','సందర్శన కోసం'):t('Enquire at Childmate','వివరాలు తెలుసుకోండి');
+  $('#datewrap').hidden=$('#timewrap').hidden=!visiting;
+  const day=visiting&&date.value&&date.validity.valid?friendly(date.value):'';
+  const request=day?t('Could we visit the Kuntloor campus on '+day+'? Please confirm if that date works.',day+'న కుంట్లూరు స్కూల్‌కు రావచ్చా? దయచేసి తెలియజేయండి.'):say(topics[key][1]);
+  const slot=visiting&&time.value!=='0'?t(' Preferred time — ',' సమయం — ')+time.selectedOptions[0].textContent+'.':'';
+  const message=t('Hello Childmate Kuntloor! ','నమస్తే చైల్డ్ మేట్ కుంట్లూరు! ')+(p?t('I’m interested in '+say(p.name)+'. ',say(p.name)+' గురించి తెలుసుకోవాలనుకుంటున్నాను. '):'')+request+slot;
+  $('#draft').textContent=message;
+  $('#status').textContent=t('Tap Send in your app to notify the school.','స్కూల్‌కు తెలియజేయడానికి మీ యాప్‌లో పంపండి.')+(visiting?t(' Wait for the school to confirm your visit.',' సందర్శన నిర్ధారణ కోసం వేచి ఉండండి.'):'');
+  wa.href='https://wa.me/919666222590?text='+encodeURIComponent(message);
+  email.href='mailto:Childmatehyd@gmail.com?subject='+encodeURIComponent('Childmate Kuntloor | '+say(topics[key][0]))+'&body='+encodeURIComponent(message);
+ }
+ panel.querySelectorAll('select,input').forEach(input=>{input.oninput=input.onchange=refresh});
+ [wa,email].forEach(el=>el.onclick=e=>{if(intent.value==='visit'&&!date.reportValidity())e.preventDefault()});
+ $('#copy').onclick=async()=>{
+  if(intent.value==='visit'&&!date.reportValidity())return;
+  try{await navigator.clipboard.writeText($('#draft').textContent);$('#status').textContent=t('Copied. Paste into your messaging app and send it to the school.','సందేశం కాపీ అయింది. మీ యాప్‌లో పేస్ట్ చేసి స్కూల్‌కు పంపండి.')}
+  catch{const range=document.createRange();range.selectNodeContents($('#draft'));window.getSelection().removeAllRanges();window.getSelection().addRange(range);$('#status').textContent=t('Message selected. Choose Copy to save it.','సందేశం ఎంచుకున్నారు. కాపీ చేయండి.')}
+ };refresh();
+}
+function help(){
+ display(heading(t('Ask Childmate','మీ ప్రశ్న అడగండి'))+
+ '<p>'+t('Pick a question for a quick answer, or write to our Kuntloor team.','సమాధానం కోసం ఒక ప్రశ్న ఎంచుకోండి. లేదా మా బృందానికి సందేశం పంపండి.')+'</p>'+
+ '<div id="questions-list">'+faqs.map(([q],i)=>more('question:'+i,say(q),'message-circle')).join('')+'</div>'+
+ '<div class="row">'+action('ask:other',t('Chat on WhatsApp','వాట్సాప్‌లో అడగండి'),'chat','whatsapp')+linkTo('tel:+919666222590',t('Call school','కాల్ చేయండి'),'phone')+'</div>','help');
+}
+function answer(n){
+ const [q,a,topic]=faqs[n];display(heading(say(q))+'<p>'+say(a)+'</p><div class="row">'+action('ask:'+topic,say(topics[topic][0]),'chat','whatsapp')+action('help',t('All questions','అన్ని ప్రశ్నలు'),'arrow-left','outline')+'</div>','answer');
+}
+function resource(key){
+ const [,,en,te]=resources.find(f=>f[0]===key);
+ const [body,k,button]={
+ fees:[t('Fees depend on the programme and any care or transport you need. Ask for the current fee breakdown, payment schedule and any available concessions.','తరగతి, డే కేర్, రవాణాను బట్టి ఫీజు మారవచ్చు. ప్రస్తుత ఫీజు, చెల్లింపు తేదీలు, రాయితీల గురించి అడగండి.'),'fees',t('Request fee details','ఫీజు వివరాలు అడగండి')],
+ bus:[t('School transport is available. Share your neighbourhood with the office to check the nearest stop, timings and charges. Please keep your child’s exact address out of the first message.','స్కూల్ వాహన సౌకర్యం ఉంది. దగ్గరి స్టాప్, సమయాలు, ఛార్జీల కోసం మీ ప్రాంతం పేరు మాత్రమే చెప్పండి.'),'transport',t('Check my route','మా రూట్ అడగండి')],
+ playtime:[t('From aiming a ball at a hoop to telling stories with puppets, there are lots of ways to play. Ask the team which games, group activities and clubs are running for your child’s class.','బంతి ఆట నుంచి బొమ్మలతో కథలు చెప్పడం వరకు ఎన్నో కార్యక్రమాలు ఉన్నాయి. మీ చిన్నారి తరగతికి ఏ ఆటలు, క్లబ్‌లు ఉన్నాయో అడగండి.'),'clubs',t('Ask about activities','కార్యక్రమాల వివరాలు')],
+ staff:[t('The Kuntloor office can arrange a conversation with your class teacher. Choose your programme and ask for a call.','కుంట్లూరు ఆఫీస్ ద్వారా టీచర్‌తో మాట్లాడవచ్చు. మీ తరగతిని ఎంచుకుని కాల్ కోరండి.'),'teacher',t('Request a teacher call','టీచర్ కాల్ కోరండి')]
+ }[key];
+ const contacts=key==='staff'?'<p><b>'+t('School office','స్కూల్ ఆఫీస్')+'</b></p><div class="row">'+linkTo('tel:+919666222590','+91 9666 222 590','phone')+linkTo('tel:+918885171426','+91 8885 171 426','phone')+'</div>':'';
+ display(heading(t(en,te))+'<p>'+body+'</p>'+contacts+'<div class="row">'+action('ask:'+k,button,'chat')+(key==='bus'?linkTo($('.top .address').href,t('Get directions','స్కూల్ దారి'),'map-pin'):key==='fees'?linkTo('Childmate.pdf',t('Brochure','బ్రోచర్'),'download',true):key==='playtime'?action('gallery:7',t('View photos','ఫొటోలు'),'images','outline'):'')+'</div>'+resourcesLink(),key);
+}
+function privacy(){
+ display(heading(t('Privacy','గోప్యత'))+'<p>'+t('This site prepares your enquiry in the browser. It has no student database or tracking pixels. The web host may process routine connection logs.','మీ సందేశం మీ బ్రౌజర్‌లో తయారవుతుంది. ఈ వెబ్‌సైట్‌లో విద్యార్థుల డేటాబేస్ లేదా ట్రాకింగ్ పిక్సెల్స్ లేవు. హోస్టింగ్ సంస్థ కనెక్షన్ వివరాలు నమోదు చేయవచ్చు.')+'</p><p>'+t('When you open a draft, your chosen app receives its contents. Tap Send for the school to receive it. WhatsApp, email, Instagram and Google Maps apply their own privacy rules. Keep health details, photos and student documents out of enquiries.','సందేశాన్ని తెరిచినప్పుడు సమాచారం మీరు ఎంచుకున్న యాప్‌కు వెళ్తుంది. మీరు పంపిన తర్వాతే స్కూల్‌కు అందుతుంది. వాట్సాప్, ఇమెయిల్, ఇన్‌స్టాగ్రామ్, గూగుల్ మ్యాప్స్‌కి వేర్వేరు గోప్యతా విధానాలు ఉంటాయి. ఆరోగ్య వివరాలు, ఫొటోలు, పత్రాలు పంపవద్దు.')+'</p><p>'+t('The cover portrait is illustrative. The campus gallery shows the Kuntloor school.','ముఖచిత్రం ఉదాహరణ కోసం. గ్యాలరీలో కుంట్లూరు స్కూల్ ఫొటోలు ఉన్నాయి.')+'</p>'+linkTo('mailto:Childmatehyd@gmail.com','Childmatehyd@gmail.com','mail'),'privacy');
+}
+document.addEventListener('click',e=>{
+ const item=e.target.closest('[data-do]');if(!item)return;
+ const [k,arg,idx]=item.dataset.do.split(':');
+ switch(k){
+ case 'programme':course=+arg;renderCourse();break;
+ case 'gallery':gallery(+arg);break;
+ case 'tour':enquiry('visit');break;
+ case 'ask':enquiry(arg,idx);break;
+ case 'film':film();break;
+ case 'portal':portal();break;
+ case 'menu':mealPlan();break;
+ case 'qr':case 'chart':case 'flyer':case 'opening':poster(k);break;
+ case 'calendar':calendar();break;
+ case 'help':help();break;
+ case 'question':answer(+arg);break;
+ case 'privacy':privacy();break;
+ case 'bus':case 'fees':case 'staff':case 'playtime':resource(k);break;
+ }
+});
 render();
+
