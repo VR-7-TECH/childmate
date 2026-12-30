@@ -46,7 +46,7 @@ In Meta’s app settings, connect the HTTPS callback at `/api/whatsapp`, enter t
 ### Start, test and stop
 
 1. From the configured staff phone, send **START** to the dedicated sender. The server checks the webhook signature, account, sender, recipient and command timestamp. Wait for the staff portal to show an active opt-in.
-2. Open the public website in another browser. Check the staff visit log and verify arrival on the phone. The dashboard may show acceptance by Meta before delivery. A missing alert can reflect a closed service window, incompatible account, depleted allowance, rate limits or a network error.
+2. Open the public website in another browser. In Staff → Alerts, refresh the page and check the visit log and the last alert time in India. “Accepted” means the phone is still unconfirmed. “Delivered” requires a signed delivery or read receipt matching the active sender, account, recipient and latest accepted message. Also check the receiving phone. The dashboard stores only a keyed digest of the last message ID, send time and result in the active consent record. An incompatible account, missing webhook, depleted allowance, rate limit or network error can prevent confirmation.
 3. Send a new **START** to request alerts for another window. The integration stops at 23 hours and 55 minutes to allow a margin inside Meta’s 24-hour service window. **STOP** immediately cancels future alerts once processed. Other messages never open or extend the window. A change of app secret, sender, recipient, account or tier confirmation requires fresh opt-in.
 4. To switch off WhatsApp entirely, unset WHATSAPP_ENABLED and restart the service.
 

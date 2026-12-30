@@ -14,7 +14,11 @@ async function create(config=process.env, injectedDb){
  await db.rows("INSERT INTO settings(key,value) VALUES('push',$1) ON CONFLICT DO NOTHING",[JSON.stringify(pushKeys)])
  const keys=JSON.parse((await db.one("SELECT value FROM settings WHERE key='push'")).value)
  const state=async(t=db)=>(await t.one('SELECT value FROM alert_state WHERE id=1')).value
- const notify=createNotifications({db,getState:state,setState:async v=>db.rows('UPDATE alert_state SET value=$1::jsonb WHERE id=1',[JSON.stringify(v)]),remove:async id=>db.rows('DELETE FROM subscriptions WHERE id=$1',[id])},{env:{...config,VAPID_PUBLIC_KEY:keys.publicKey,VAPID_PRIVATE_KEY:keys.privateKey,VAPID_SUBJECT:publicUrl}})
+ // A late delivery update cannot reinstate consent or overwrite a newer alert.
+ const setReceipt=(previous,receipt)=>db.rows(
+  "UPDATE alert_state SET value=jsonb_set(value,'{receipt}',$1::jsonb) WHERE id=1 AND value=$2::jsonb",
+  [JSON.stringify(receipt),JSON.stringify(previous)])
+ const notify=createNotifications({db,getState:state,setReceipt,setState:async v=>db.rows('UPDATE alert_state SET value=$1::jsonb WHERE id=1',[JSON.stringify(v)]),remove:async id=>db.rows('DELETE FROM subscriptions WHERE id=$1',[id])},{env:{...config,VAPID_PUBLIC_KEY:keys.publicKey,VAPID_PRIVATE_KEY:keys.privateKey,VAPID_SUBJECT:publicUrl}})
  if(config.RENDER)app.set('trust proxy',1)
  app.disable('x-powered-by')
  app.use(helmet({contentSecurityPolicy:{useDefaults:false,directives:{

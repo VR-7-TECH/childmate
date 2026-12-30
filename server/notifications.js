@@ -119,7 +119,7 @@ async function reserve(db, phone, now) {
   });
 }
 
-function createNotifications({ getState, setState, remove, db }, dependencies = {}) {
+function createNotifications({ getState, setState, setReceipt, remove, db }, dependencies = {}) {
   const { env = process.env, now = Date.now, fetch = globalThis.fetch } = dependencies;
   const vapidDetails = vapid(env);
   const webPush = vapidDetails && (dependencies.webPush || require('web-push'));
@@ -142,6 +142,16 @@ function createNotifications({ getState, setState, remove, db }, dependencies = 
   let lastCheck = '';
   let queue = Promise.resolve();
   let halted = false;
+  // Correlate only the most recent accepted alert. Do not save Meta's message
+  // ID, the recipient, any message content, or information about read times.
+  const pendingSends = new Set();
+  const receiptKey = id => typeof id === 'string' && id.length > 0 && id.length <= 512
+    ? crypto.createHmac('sha256', secret).update('alert/' + id).digest('hex') : '';
+  function serialize(job) {
+    const pending = queue.then(job);
+    queue = pending.catch(() => { halted = true; });
+    return pending;
+  }
 
   function active(state) {
     return enabled && !halted && state?.scope === scope && state.optedIn === true
@@ -155,18 +165,50 @@ function createNotifications({ getState, setState, remove, db }, dependencies = 
     if (state?.scope !== scope) return 'Waiting for START';
     if (!state.optedIn) return 'Stopped';
     if (!active(state)) return 'Expired · send START';
-    return lastCheck || 'Opted in · pending free delivery check';
+    const receipt = state.receipt;
+    const label = ({ accepted:'Last alert accepted · awaiting delivery', delivered:'Last alert delivered',
+      failed:'Last alert failed' })[receipt?.result];
+    if (!label) return lastCheck || 'Opted in · pending free delivery check';
+    const when = new Date(receipt.start).toLocaleString('en-IN', {
+      timeZone:'Asia/Kolkata', hour:'2-digit', minute:'2-digit', day:'numeric', month:'short'
+    });
+    return (lastCheck ? lastCheck + ' · ' : '') + label + ' (' + when + ' IST)';
+  }
+
+  async function receiveStatuses(statuses) {
+    if (!setReceipt || !statuses.length) return;
+    const state = await getState();
+    if (!active(state)) return;
+    const current = state.receipt;
+    let result = current?.result;
+    for (const row of statuses) {
+      if (row?.recipient_id !== recipient || !/^\d{10}$/.test(row.timestamp)
+          || !['delivered','read','failed'].includes(row.status)) continue;
+      const key = receiptKey(row.id), stamp = Number(row.timestamp) * 1000;
+      if (!key || stamp > now() + 60000) continue;
+      const update = row.status === 'failed' ? 'failed' : 'delivered';
+      // Occasionally the signed callback arrives before the Graph response.
+      for (const attempt of pendingSends) {
+        if (attempt.early.size < 12 && stamp >= attempt.start - 1000
+            && attempt.early.get(key) !== 'delivered') attempt.early.set(key, update);
+      }
+      if (current?.key === key && stamp >= current.start - 1000 && result !== 'delivered') result = update;
+    }
+    if (current && result !== current.result) await setReceipt(state, { ...current, result });
   }
 
   async function command(payload) {
     if (payload?.object !== 'whatsapp_business_account' || !Array.isArray(payload.entry)) return;
     let next;
+    const statuses = [];
     for (const entry of payload.entry) {
       if (entry?.id !== account || !Array.isArray(entry.changes)) continue;
       for (const change of entry.changes) {
         const value = change?.value;
         if (change?.field !== 'messages' || value?.messaging_product !== 'whatsapp'
-            || value.metadata?.phone_number_id !== phone || !Array.isArray(value.messages)) continue;
+            || value.metadata?.phone_number_id !== phone) continue;
+        if (Array.isArray(value.statuses)) statuses.push(...value.statuses);
+        if (!Array.isArray(value.messages)) continue;
         for (const message of value.messages) {
           if (message?.from !== recipient || message.type !== 'text'
               || typeof message.text?.body !== 'string' || !/^\d{10}$/.test(message.timestamp)) continue;
@@ -179,10 +221,10 @@ function createNotifications({ getState, setState, remove, db }, dependencies = 
         }
       }
     }
-    if (!next) return;
+    if (!next) return receiveStatuses(statuses);
     const previous = await getState();
     if (previous?.scope === scope && (previous.at > next.at
-        || (previous.at === next.at && (next.optedIn || !previous.optedIn)))) return;
+        || (previous.at === next.at && (next.optedIn || !previous.optedIn)))) return receiveStatuses(statuses);
     await setState(next);
     lastCheck = '';
     halted = false;
@@ -206,8 +248,7 @@ function createNotifications({ getState, setState, remove, db }, dependencies = 
         try { data = JSON.parse(req.body.toString('utf8')); }
         catch { return res.sendStatus(400); }
         // Serialize webhook deliveries so retries cannot undo a newer STOP.
-        const pending = queue.then(() => command(data));
-        queue = pending.catch(() => { halted = true; });
+        const pending = serialize(() => command(data));
         try { await pending; }
         catch { return res.sendStatus(503); }
         return res.sendStatus(200);
@@ -246,6 +287,7 @@ function createNotifications({ getState, setState, remove, db }, dependencies = 
 
   async function whatsapp(body) {
     if (!enabled) return;
+    let attempt;
     try {
       const initial = queue;
       await initial;
@@ -279,6 +321,8 @@ function createNotifications({ getState, setState, remove, db }, dependencies = 
       await settled;
       const current = await getState();
       if (settled !== queue || !active(current) || current.at !== consent.at) return;
+      attempt = { start: now(), early: new Map() };
+      pendingSends.add(attempt);
       const response = await graph(phone + '/messages', {
         messaging_product: 'whatsapp', messaging_account_id: account,
         recipient_type: 'individual', to: recipient,
@@ -286,8 +330,18 @@ function createNotifications({ getState, setState, remove, db }, dependencies = 
           body: 'Childmate Play School\n' + body + '\nReply STOP to pause. Help: Childmatehyd@gmail.com' }
       });
       const receipt = response.ok && await response.json();
-      lastCheck = receipt?.messages?.[0]?.id ? 'Last alert accepted' : 'Last alert failed';
+      const key = receiptKey(receipt?.messages?.[0]?.id);
+      if (!key) { lastCheck = 'New alert failed'; return; }
+      lastCheck = 'Last alert accepted · awaiting delivery';
+      if (setReceipt) await serialize(async () => {
+        const state = await getState();
+        if (!active(state) || state.at !== consent.at || state.receipt?.start > attempt.start) return;
+        const result = attempt.early.get(key) || 'accepted';
+        await setReceipt(state, {key, start:attempt.start, result});
+        lastCheck = '';
+      });
     } catch { lastCheck = 'Delivery unavailable'; }
+    finally { if (attempt) pendingSends.delete(attempt); }
   }
 
   async function notify(event, subscriptions = []) {

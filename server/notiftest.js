@@ -48,6 +48,9 @@ function harness(config = fake, db) {
       }
     }) } : db,
     getState: async () => h.state,
+    setReceipt: async (previous, receipt) => {
+      if (h.state === previous) h.state = { ...previous, receipt };
+    },
     setState: async obj => { if (h.storageError) throw Error('storage'); h.state = obj; },
     remove: async id => h.deleted.push(id)
   }, {
@@ -60,6 +63,7 @@ function harness(config = fake, db) {
       h.calls.push({ url, ...init });
       if (h.fail) throw Error('no connection');
       if (init.method === 'GET') await h.duringCheck?.();
+      if (init.method === 'POST') await h.duringSend?.();
       return { ok: !h.unauthorized, json: async () =>
         init.method === 'GET' ? h.info : { messages: [{ id: 'wamid.mock' }] } };
     }
@@ -266,6 +270,74 @@ function regular(db) {
   return h;
 }
 const sent = h => h.calls.filter(c => c.method === 'POST').length;
+
+test('WhatsApp status webhooks confirm only the accepted alert and never override STOP', async t => {
+  for (const outcome of ['delivered', 'read', 'failed']) await t.test(outcome, async () => {
+    const h = regular();
+    await h.command('START');
+    await h.alerts.notify(event);
+    assert.equal(sent(h), 1);
+    assert.match(h.status(), /accepted/i);
+    const sentAt = String(h.time / 1000);
+    h.time += 2000;
+    // Meta sends receipts in statuses, without a messages array.
+    function receipt(status, fields = {}) {
+      const payload = h.payload();
+      const value = payload.entry[0].changes[0].value;
+      delete value.messages;
+      value.statuses = [{
+        id: 'wamid.mock', recipient_id: fake.WHATSAPP_RECIPIENT,
+        timestamp: String(h.time / 1000), status, ...fields
+      }];
+      return payload;
+    }
+    const wrongAccount = receipt(outcome);
+    wrongAccount.entry[0].id = '99999';
+    const wrongSender = receipt(outcome);
+    wrongSender.entry[0].changes[0].value.metadata.phone_number_id = '99999';
+    assert.equal(await h.post(receipt(outcome), 'sha256=invalid'), 403);
+    for (const ignored of [wrongAccount, wrongSender, receipt(outcome, { timestamp: 'invalid' }),
+      receipt(outcome, { id: 'wamid.unknown' }), receipt(outcome, { recipient_id: '15555550122' })]) {
+      assert.equal(await h.post(ignored), 200);
+      assert.match(h.status(), /accepted/i);
+    }
+    assert.equal(await h.post(receipt(outcome)), 200);
+    const expected = outcome === 'failed' ? /failed/i : /delivered/i;
+    assert.match(h.status(), expected);
+    h.time += 1000;
+    const opposite = outcome === 'failed' ? 'delivered' : 'failed';
+    for (const ignored of [receipt('sent', { timestamp: sentAt }), receipt(opposite, { id: 'wamid.unknown' }),
+      receipt(opposite, { recipient_id: '15555550122' })]) {
+      assert.equal(await h.post(ignored), 200);
+      assert.match(h.status(), expected);
+    }
+    await h.command('STOP');
+    await h.post(receipt('read'));
+    assert.match(h.status(), /stopped/i);
+    assert.equal(sent(h), 1);
+  });
+});
+
+test('early delivery is retained across restarts, without recipient or raw message IDs', async () => {
+  const h = regular();
+  await h.command('START');
+  h.duringSend = async () => {
+    const early = h.payload();
+    early.entry[0].changes[0].value.statuses = [{status:'delivered', id:'wamid.mock',
+      timestamp:String(h.time / 1000), recipient_id:fake.WHATSAPP_RECIPIENT}];
+    await h.post(early);
+  };
+  await h.alerts.notify(event);
+  const restart = regular();
+  restart.state = JSON.parse(JSON.stringify(h.state));
+  assert.match(restart.status(), /delivered/i);
+  assert.doesNotMatch(JSON.stringify(restart.state), /wamid|15555550121/);
+  h.time += 8000;
+  h.duringSend = () => h.command('STOP');
+  await h.alerts.notify(event);
+  assert.match(h.status(), /stopped/i);
+  assert.equal(h.state.receipt, undefined);
+});
 
 test('an unfunded, explicitly approved direct sender can use the ordinary free tier', async () => {
   const h = regular();
